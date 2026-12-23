@@ -15,6 +15,7 @@ from openpyxl import Workbook
 
 import app_config
 import app_paths
+import atualizacao_cliente
 from logging_config import setup_logging
 from pedido_parser import (
     _ajustar_largura_colunas_pelo_cabecalho,
@@ -66,6 +67,23 @@ UPLOAD_DIR = app_paths.DADOS_DIR / "uploads"
 UPLOAD_DIR.mkdir(exist_ok=True)
 
 # ------------------------------------------------------------
+# Checagem de atualização disponível (ver atualizacao_cliente.py) — feita
+# uma única vez, em segundo plano, perto do início da execução (ver fim
+# deste arquivo) e guardada aqui. GET /api/atualizacao-disponivel só lê
+# este dicionário, nunca bate na rede de novo — evita qualquer delay
+# perceptível numa tela que carrega o tempo todo (_header.html). Falha
+# de rede/servidor fora do ar vira "nenhuma atualização conhecida", nunca
+# um erro visível pro usuário.
+_ESTADO_ATUALIZACAO = {"versao_mais_recente": None}
+
+
+def _checar_atualizacao_em_segundo_plano() -> None:
+    try:
+        _ESTADO_ATUALIZACAO["versao_mais_recente"] = atualizacao_cliente.obter_versao_mais_recente()
+    except ValueError as e:
+        logger.info("Checagem de atualização não disponível agora: %s", e)
+
+# ------------------------------------------------------------
 # Jobs de processamento em background (ver seção "/processar" para o
 # porquê: permitem reportar progresso real "x/total" ao navegador
 # enquanto um lote grande de .eml/.msg é processado).
@@ -103,6 +121,22 @@ def cadastro_status():
     a tela de "Exportar pedidos" sozinha assim que o cadastro ficar fresco
     de novo, sem depender do estado da extensão do Salesforce."""
     return {"desatualizado": produtos_db.info_cadastro_produtos()["desatualizado"]}
+
+
+@app.get("/api/atualizacao-disponivel")
+def api_atualizacao_disponivel():
+    """Lida pelo _header.html em toda página — nunca bate na rede aqui
+    (ver _checar_atualizacao_em_segundo_plano/_ESTADO_ATUALIZACAO), só lê
+    o resultado da única checagem feita ao iniciar o app.
+    """
+    versao_mais_recente = _ESTADO_ATUALIZACAO.get("versao_mais_recente")
+    disponivel = atualizacao_cliente.versao_mais_nova(versao_mais_recente, VERSAO_APP)
+    return {
+        "disponivel": disponivel,
+        "versaoAtual": VERSAO_APP,
+        "versaoNova": versao_mais_recente if disponivel else None,
+        "urlDownload": atualizacao_cliente.url_download() if disponivel else None,
+    }
 
 
 @app.get("/config")
@@ -1823,6 +1857,11 @@ if __name__ == "__main__":
         produtos_db.fazer_backup_diario()
     except Exception as e:
         logger.warning("Falha ao gerar backup diário do produtos.db (não bloqueia a inicialização): %s", e)
+
+    # Checagem de versão nova (ver _ESTADO_ATUALIZACAO/GET
+    # /api/atualizacao-disponivel) — em thread solta pra nunca atrasar a
+    # inicialização do app por causa de internet lenta/fora do ar.
+    threading.Thread(target=_checar_atualizacao_em_segundo_plano, daemon=True).start()
 
     # No executável empacotado (PyInstaller) desativamos debug/reloader:
     # é um risco de segurança expor o debugger do Werkzeug em produção,

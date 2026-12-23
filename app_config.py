@@ -7,6 +7,14 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 import app_paths
 
+# URL fixa do servidor central (ver servidor_correcoes/) usada pra checar
+# se há uma versão nova do app — ao contrário da URL do "Servidor de
+# correções central" (configurável, opcional), esta NÃO é editável pelo
+# usuário: é infraestrutura do próprio projeto, a mesma em toda
+# instalação. As rotas que ela usa aqui (/api/versao-mais-recente,
+# /api/baixar-atualizacao) são públicas em leitura, sem token.
+SERVIDOR_ATUALIZACOES_URL = "https://exportapedido-correcoes-r1kn.onrender.com"
+
 # Arquivo de texto simples ("true"/"false") com a escolha do usuário em
 # /cadastro. Se não existir, vale o padrão (False) — comportamento de
 # sempre, preservado (ver DOCUMENTACAO_TECNICA.md, seção 6.1).

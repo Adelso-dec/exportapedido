@@ -230,6 +230,38 @@ def test_api_cadastro_status_atualizado(db_com_dados):
 
 
 # ------------------------------------------------------------
+# /api/atualizacao-disponivel
+# ------------------------------------------------------------
+def test_api_atualizacao_disponivel_sem_versao_conhecida(db_temporario, monkeypatch):
+    monkeypatch.setitem(web_app._ESTADO_ATUALIZACAO, "versao_mais_recente", None)
+
+    resp = _cliente().get("/api/atualizacao-disponivel")
+    assert resp.get_json() == {
+        "disponivel": False, "versaoAtual": web_app.VERSAO_APP, "versaoNova": None, "urlDownload": None,
+    }
+
+
+def test_api_atualizacao_disponivel_mesma_versao_nao_avisa(db_temporario, monkeypatch):
+    monkeypatch.setitem(web_app._ESTADO_ATUALIZACAO, "versao_mais_recente", web_app.VERSAO_APP)
+
+    resp = _cliente().get("/api/atualizacao-disponivel")
+    assert resp.get_json()["disponivel"] is False
+
+
+def test_api_atualizacao_disponivel_versao_mais_nova(db_temporario, monkeypatch):
+    import atualizacao_cliente
+
+    monkeypatch.setitem(web_app._ESTADO_ATUALIZACAO, "versao_mais_recente", "99.0.0")
+
+    resp = _cliente().get("/api/atualizacao-disponivel")
+    dados = resp.get_json()
+    assert dados["disponivel"] is True
+    assert dados["versaoNova"] == "99.0.0"
+    assert dados["versaoAtual"] == web_app.VERSAO_APP
+    assert dados["urlDownload"] == atualizacao_cliente.url_download()
+
+
+# ------------------------------------------------------------
 # Formato de "última importação" (agora mesmo / minutos / horas)
 # ------------------------------------------------------------
 def test_cadastro_mostra_agora_mesmo_logo_apos_importar(db_com_dados):

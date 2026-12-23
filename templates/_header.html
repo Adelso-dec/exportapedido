@@ -13,7 +13,43 @@
   </span>
 </nav>
 
+<div class="app-atualizacao-aviso" data-atualizacao-aviso hidden>
+  <span>🔔 Nova versão disponível: <strong data-atualizacao-versao></strong></span>
+  <a data-atualizacao-link href="#" target="_blank" rel="noopener">Baixar</a>
+  <button type="button" data-atualizacao-dispensar title="Dispensar">&times;</button>
+</div>
+
 <style>
+  .app-atualizacao-aviso{
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    padding: 8px 20px;
+    background: var(--purple-soft, #f3e8fb);
+    color: var(--purple-deep, #33094a);
+    border-bottom: 1px solid rgba(72,14,101,0.15);
+  }
+
+  .app-atualizacao-aviso a{
+    color: var(--purple, #480e65);
+    font-weight: 600;
+    text-decoration: underline;
+  }
+
+  .app-atualizacao-aviso button{
+    margin-left: auto;
+    background: none;
+    border: none;
+    color: var(--purple-deep, #33094a);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 4px;
+  }
+
   .fab-wrap{
     position: fixed;
     bottom: 24px;
@@ -414,5 +450,45 @@
   });
 
   verificarEstadoAoCarregar();
+})();
+</script>
+
+<script>
+(function(){
+  // Aviso de "nova versão disponível" (ver GET /api/atualizacao-disponivel
+  // em web_app.py) — a checagem de verdade já foi feita uma vez, em
+  // segundo plano, quando o app iniciou; esta chamada só lê o resultado
+  // cacheado, então não atrasa nada aqui. "Dispensar" lembra, por
+  // navegador (localStorage), que o usuário já viu aquela versão
+  // específica — some até aparecer uma versão mais nova ainda.
+  const CHAVE_VERSAO_DISPENSADA = 'exportaPedido.atualizacaoDispensada';
+
+  async function verificarAtualizacaoDisponivel(){
+    try {
+      const resposta = await fetch('/api/atualizacao-disponivel');
+      const estado = await resposta.json();
+      if (!estado.disponivel) return;
+
+      let dispensada = null;
+      try { dispensada = localStorage.getItem(CHAVE_VERSAO_DISPENSADA); } catch (erro) { /* ignora */ }
+      if (dispensada === estado.versaoNova) return;
+
+      const aviso = document.querySelector('[data-atualizacao-aviso]');
+      if (!aviso) return;
+      aviso.querySelector('[data-atualizacao-versao]').textContent = `v${estado.versaoNova}`;
+      aviso.querySelector('[data-atualizacao-link]').href = estado.urlDownload;
+      aviso.hidden = false;
+
+      aviso.querySelector('[data-atualizacao-dispensar]').addEventListener('click', () => {
+        aviso.hidden = true;
+        try { localStorage.setItem(CHAVE_VERSAO_DISPENSADA, estado.versaoNova); } catch (erro) { /* ignora */ }
+      });
+    } catch (erro) {
+      // Checagem silenciosa — sem internet ou servidor fora do ar nunca
+      // deve incomodar o usuário, só não mostra o aviso.
+    }
+  }
+
+  verificarAtualizacaoDisponivel();
 })();
 </script>
