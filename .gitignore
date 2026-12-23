@@ -1,0 +1,45 @@
+# Ambiente Python
+.venv/
+.venv_local_app/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+*.egg-info/
+
+# Builds (PyInstaller) — cada versão já fica também em backups/
+build/
+build_v*/
+dist_v*/
+web_app_v*.spec
+
+# Backups e dados gerados em runtime — nunca versionar dado de cliente real
+backups/
+Pedido/
+Compilado/
+Excel/
+email/
+uploads/
+logs/
+db_backups/
+
+# Banco de dados e configurações locais da instalação — específicos de
+# cada máquina, alguns com segredo (token, hash de senha) — nunca
+# versionar. Em produção (empacotado) isso mora em
+# %LOCALAPPDATA%\ExportaPedido\, não aqui; só aparece na raiz quando
+# rodando em modo dev (ver app_paths.py).
+produtos.db
+config_*.txt
+query_*_sincronizacao.txt
+salesforce_extension_id.txt
+logs_dev_server.txt
+
+# Editor / ferramentas locais
+.vscode/
+.claude/
+.idea/
+
+# Repositório git próprio e separado (github.com/Adelso-dec/exportapedido-correcoes)
+# — não faz sentido ficar aninhado dentro deste.
+/servidor_correcoes/

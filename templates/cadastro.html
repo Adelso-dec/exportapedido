@@ -1,0 +1,1187 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configurações</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23480e65'/%3E%3Crect x='7' y='9' width='18' height='14' rx='2.5' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M8 10L16 17L24 10' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #f6f4fb;
+    --card: #ffffff;
+    --ink: #201a2c;
+    --muted: #6c6478;
+    --line: #e6e1f0;
+    --purple: #480e65;
+    --purple-deep: #33094a;
+    --green: #00e56b;
+    --green-soft: #e3fdf0;
+    --red: #b6335f;
+    --red-soft: #fde8ef;
+  }
+
+  *{ box-sizing: border-box; }
+
+  body{
+    font-family: 'Inter', Arial, sans-serif;
+    background: var(--bg);
+    background-image: radial-gradient(circle at 1px 1px, rgba(72,14,101,0.07) 1px, transparent 0);
+    background-size: 22px 22px;
+    color: var(--ink);
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+
+  .wrap{
+    width: 100%;
+    max-width: 880px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .versao-app{
+    margin-top: -8px;
+    font-size: 11px;
+    color: var(--muted);
+    opacity: 0.7;
+    text-align: right;
+  }
+
+  .card{
+    background: var(--card);
+    border-radius: 20px;
+    border: 1px solid var(--line);
+    box-shadow: 0 30px 60px -20px rgba(51,9,74,0.25);
+    padding: 32px 36px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before{
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, var(--purple), var(--green));
+  }
+
+  h1{
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 24px;
+    margin: 0 0 4px;
+    color: var(--purple-deep);
+  }
+
+  h2{
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 17px;
+    margin: 0 0 6px;
+    color: var(--purple-deep);
+  }
+
+  .subtitle{
+    color: var(--muted);
+    font-size: 14px;
+    margin: 0 0 18px;
+  }
+
+  .acoes{
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  button{
+    background: var(--purple);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 20px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  button:hover{ background: var(--purple-deep); }
+
+  button:disabled{
+    background: #cabce0;
+    cursor: not-allowed;
+  }
+
+  button.secundario{ background: #cabce0; color: var(--purple-deep); }
+  button.secundario:hover{ background: #b9a8d6; }
+
+  [hidden]{ display: none !important; }
+
+  .abas{
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+  }
+
+  .aba-relatorio{
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 13.5px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .aba-relatorio:hover{ background: var(--green-soft); color: var(--purple-deep); }
+  .aba-relatorio.ativa{ background: var(--purple); color: white; }
+
+  .mensagem{
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 13.5px;
+  }
+
+  .mensagem.ok{
+    background: var(--green-soft);
+    color: var(--purple-deep);
+  }
+
+  .mensagem.erro{
+    background: var(--red-soft);
+    color: var(--red);
+    white-space: pre-wrap;
+  }
+
+  .app-nav{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    row-gap: 6px;
+    margin-bottom: 4px;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .app-nav-brand{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--purple-deep);
+  }
+
+  .app-nav-links{ display: flex; gap: 4px; flex-wrap: wrap; }
+
+  .app-nav-links a{
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    text-decoration: none;
+    transition: background .15s ease, color .15s ease;
+  }
+
+  .app-nav-links a:hover{ background: var(--green-soft); color: var(--purple-deep); }
+  .app-nav-links a.ativo{ background: var(--purple); color: white; }
+
+  .sf-resumo{
+    font-size: 13.5px;
+    color: var(--muted);
+    margin: 14px 0 8px;
+  }
+
+  .sf-resumo strong{ color: var(--purple-deep); }
+
+  .sf-tabela-wrap{
+    max-height: 480px;
+    overflow: auto;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+
+  .sf-tabela{
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+
+  .sf-tabela thead th{
+    position: sticky;
+    top: 0;
+    background: var(--purple);
+    color: white;
+    text-align: left;
+    font-weight: 600;
+    font-size: 11.5px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    padding: 10px 12px;
+    z-index: 1;
+  }
+
+  .sf-tabela tbody td{
+    padding: 8px 12px;
+    border-top: 1px solid var(--line);
+    color: var(--ink);
+  }
+
+  .sf-tabela tbody tr:nth-child(even){ background: #faf9fd; }
+  .sf-tabela tbody tr:hover{ background: var(--green-soft); }
+
+  .sf-tabela td.sf-num{ text-align: right; font-family: 'JetBrains Mono', monospace; }
+  .sf-tabela td.sf-codigo{ font-family: 'JetBrains Mono', monospace; color: var(--purple-deep); }
+  .sf-tabela td.sf-vazio{ color: var(--muted); }
+
+  .sf-badge{
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .sf-badge-ok{ background: var(--green-soft); color: #0a8a4a; }
+  .sf-badge-erro{ background: var(--red-soft); color: var(--red); }
+
+  .sf-truncado{
+    font-size: 12px;
+    color: var(--muted);
+    margin: 8px 0 0;
+    text-align: right;
+  }
+
+  .modal-overlay{
+    position: fixed;
+    inset: 0;
+    background: rgba(32,26,44,0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    padding: 20px;
+  }
+
+  .modal-overlay:not([hidden]){ display: flex; }
+
+  .modal-box{
+    background: var(--card);
+    border-radius: 16px;
+    max-width: 420px;
+    width: 100%;
+    padding: 24px 26px;
+    box-shadow: 0 30px 60px -20px rgba(51,9,74,0.35);
+  }
+
+  .modal-box p{
+    margin: 0 0 18px;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    {% include "_header.html" %}
+
+    <div class="card">
+      <details>
+        <summary style="cursor:pointer; font-weight:600; color:var(--purple-deep);">Diagnóstico avançado</summary>
+        <p class="subtitle" style="margin:10px 0 14px;">Ferramentas de teste — não gravam nada em produtos.db nem afetam a importação por planilha acima.</p>
+
+        <div class="acoes">
+          <button type="button" id="btnSfStatus">Testar conexão</button>
+          <button type="button" id="btnSfQuery">Teste rápido (Id/Nome)</button>
+          <button type="button" id="btnSfSyncQuery">Consultar produtos (prévia)</button>
+        </div>
+
+        <div class="mensagem" data-sf-mensagem hidden></div>
+        <div data-sf-tabela></div>
+        <div data-sf-diagnostico-resultado style="margin-top:14px;"></div>
+
+        <div style="margin-top:18px; padding-top:16px; border-top:1px solid var(--line);">
+          <p class="subtitle" style="margin:0 0 10px;">Consulta SOQL usada por cada botão "Atualizar via Salesforce".</p>
+
+          <div class="abas">
+            <button type="button" class="aba-relatorio aba-query ativa" data-entidade="produtos">Produtos</button>
+            <button type="button" class="aba-relatorio aba-query" data-entidade="clientes">Clientes</button>
+            <button type="button" class="aba-relatorio aba-query" data-entidade="vendedores">Vendedores</button>
+            <button type="button" class="aba-relatorio aba-query" data-entidade="condicoes-pagamento">Condições de Pagamento</button>
+          </div>
+
+          <div class="sf-query-panel" data-entidade="produtos">
+            <textarea id="sfQueryTextarea" rows="16" spellcheck="false" style="width:100%; font-family:'JetBrains Mono', monospace; font-size:12px; padding:10px; border-radius:8px; border:1px solid var(--line); resize:vertical;"></textarea>
+            <div class="acoes" style="margin-top:10px;">
+              <button type="button" id="btnSfSalvarQuery">Salvar consulta</button>
+              <button type="button" id="btnSfRestaurarQuery" class="secundario">Restaurar padrão</button>
+            </div>
+          </div>
+
+          <div class="sf-query-panel" data-entidade="clientes" hidden>
+            <textarea id="sfQueryClientesTextarea" rows="10" spellcheck="false" style="width:100%; font-family:'JetBrains Mono', monospace; font-size:12px; padding:10px; border-radius:8px; border:1px solid var(--line); resize:vertical;"></textarea>
+            <div class="acoes" style="margin-top:10px;">
+              <button type="button" id="btnSfSalvarQueryClientes">Salvar consulta</button>
+              <button type="button" id="btnSfRestaurarQueryClientes" class="secundario">Restaurar padrão</button>
+            </div>
+          </div>
+
+          <div class="sf-query-panel" data-entidade="vendedores" hidden>
+            <textarea id="sfQueryVendedoresTextarea" rows="10" spellcheck="false" style="width:100%; font-family:'JetBrains Mono', monospace; font-size:12px; padding:10px; border-radius:8px; border:1px solid var(--line); resize:vertical;"></textarea>
+            <div class="acoes" style="margin-top:10px;">
+              <button type="button" id="btnSfSalvarQueryVendedores">Salvar consulta</button>
+              <button type="button" id="btnSfRestaurarQueryVendedores" class="secundario">Restaurar padrão</button>
+            </div>
+          </div>
+
+          <div class="sf-query-panel" data-entidade="condicoes-pagamento" hidden>
+            <textarea id="sfQueryCondicoesPagamentoTextarea" rows="6" spellcheck="false" style="width:100%; font-family:'JetBrains Mono', monospace; font-size:12px; padding:10px; border-radius:8px; border:1px solid var(--line); resize:vertical;"></textarea>
+            <div class="acoes" style="margin-top:10px;">
+              <button type="button" id="btnSfSalvarQueryCondicoesPagamento">Salvar consulta</button>
+              <button type="button" id="btnSfRestaurarQueryCondicoesPagamento" class="secundario">Restaurar padrão</button>
+            </div>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <div class="card">
+      <h1>Configurações gerais</h1>
+      <p class="subtitle">Preferências de comportamento da geração de pedidos.</p>
+
+      <label style="display:flex; align-items:flex-start; gap:10px; font-size:13.5px; color:var(--ink); cursor:pointer;">
+        <input type="checkbox" id="chkPermitirMultiplasEmpresas" style="margin-top:2px;">
+        <span>
+          Permitir misturar empresas diferentes (raízes de CNPJ diferentes) no mesmo lote.
+          <br><span class="subtitle" style="margin:4px 0 0;">Por padrão, um lote com arquivos de mais de uma empresa é bloqueado — vendedor e condição de pagamento são escolhidos uma vez para o lote inteiro, então misturar empresas sem querer pode levar esses dados a saírem errados pra alguma delas. Ligue só se tiver certeza do que está fazendo.</span>
+        </span>
+      </label>
+
+      <div class="mensagem" data-config-mensagem hidden style="margin-top:14px;"></div>
+    </div>
+
+    <div class="card">
+      <h1>Servidor de correções central</h1>
+      <p class="subtitle">Sincroniza entre máquinas as correções manuais de embalagem e o de/para de código do cliente. Deixe em branco pra continuar salvando só localmente.</p>
+
+      <p data-servidor-correcoes-travado hidden style="margin:0 0 14px; font-size:13px; color:var(--muted);">
+        🔒 Configuração travada por uma senha de segurança — informe a senha pra ver ou alterar os dados.
+      </p>
+
+      <label style="display:block; font-size:13px; color:var(--ink); margin-bottom:12px;" data-campo-senha-desbloqueio hidden>
+        Senha de segurança
+        <input type="password" id="txtServidorCorrecoesSenhaDesbloqueio" style="width:100%; margin-top:4px; padding:8px 10px; border-radius:8px; border:1px solid var(--line); font-size:13px;">
+      </label>
+
+      <div class="acoes" data-acoes-desbloquear hidden style="margin-bottom:16px;">
+        <button type="button" id="btnDesbloquearServidorCorrecoes" class="secundario">Desbloquear</button>
+      </div>
+
+      <div data-campos-servidor-correcoes>
+        <label style="display:block; font-size:13px; color:var(--ink); margin-bottom:12px;">
+          URL do servidor
+          <input type="text" id="txtServidorCorrecoesUrl" placeholder="https://exportapedido-correcoes-r1kn.onrender.com" style="width:100%; margin-top:4px; padding:8px 10px; border-radius:8px; border:1px solid var(--line); font-size:13px;">
+        </label>
+
+        <label style="display:block; font-size:13px; color:var(--ink); margin-bottom:12px;">
+          Token de acesso
+          <input type="password" id="txtServidorCorrecoesToken" placeholder="token combinado com o administrador" style="width:100%; margin-top:4px; padding:8px 10px; border-radius:8px; border:1px solid var(--line); font-size:13px;">
+        </label>
+
+        <label style="display:block; font-size:13px; color:var(--ink); margin-bottom:12px;">
+          Responsável (fica registrado em cada correção enviada)
+          <input type="text" id="txtServidorCorrecoesResponsavel" placeholder="seu nome" style="width:100%; margin-top:4px; padding:8px 10px; border-radius:8px; border:1px solid var(--line); font-size:13px;">
+        </label>
+
+        <label style="display:block; font-size:13px; color:var(--ink); margin-bottom:12px;" data-campo-senha-nova-primeira-vez>
+          Senha de segurança (trava esta tela depois de salvar)
+          <input type="password" id="txtServidorCorrecoesSenhaNova" style="width:100%; margin-top:4px; padding:8px 10px; border-radius:8px; border:1px solid var(--line); font-size:13px;">
+        </label>
+
+        <label style="display:block; font-size:13px; color:var(--ink); margin-bottom:12px;" data-campo-trocar-senha hidden>
+          Trocar senha de segurança (opcional — deixe em branco pra manter a mesma)
+          <input type="password" id="txtServidorCorrecoesTrocarSenha" style="width:100%; margin-top:4px; padding:8px 10px; border-radius:8px; border:1px solid var(--line); font-size:13px;">
+        </label>
+
+        <div class="acoes">
+          <button type="button" id="btnSalvarServidorCorrecoes">Salvar</button>
+        </div>
+      </div>
+
+      <div class="mensagem" data-servidor-correcoes-mensagem hidden style="margin-top:14px;"></div>
+    </div>
+
+    <div class="card">
+      <h1>Configuração do Salesforce Connector</h1>
+      <p class="subtitle">ID da extensão do navegador usado pelos botões "Atualizar via Salesforce" e pelo botão flutuante "Atualizar tudo".</p>
+
+      <div data-sf-id-configurado hidden style="margin-bottom:0; display:flex; align-items:center; gap:10px; font-size:13px; color:var(--muted);">
+        <span>Extensão configurada: <code data-sf-id-resumo style="font-family:'JetBrains Mono', monospace; color:var(--purple-deep);"></code></span>
+        <button type="button" id="btnSfTrocarId" class="secundario" style="background:none; color:var(--purple); text-decoration:underline; cursor:pointer; padding:0; font-size:13px; font-weight:600;">trocar</button>
+      </div>
+
+      <div data-sf-id-formulario>
+        <p class="subtitle" style="margin:0 0 8px;">Clique no ícone da extensão na barra de ferramentas do navegador para copiar o ID, depois cole aqui.</p>
+        <div class="acoes">
+          <input type="text" id="sfExtensionIdInput" placeholder="ID da extensão (32 letras)" spellcheck="false" style="flex:1; padding:10px 12px; border-radius:8px; border:1px solid var(--line); font-family:'JetBrains Mono', monospace; font-size:13px;">
+          <button type="button" id="btnSfSalvarId">Salvar</button>
+        </div>
+      </div>
+
+      <p class="subtitle" style="margin:16px 0 0; padding-top:16px; border-top:1px solid var(--line);">Use o botão <strong>Atualizar tudo</strong> no canto da tela para sincronizar Produtos, Tabela do Cliente, Vendedores e Condições de Pagamento de uma vez.</p>
+    </div>
+
+    <div class="versao-app">v{{ versao }}</div>
+  </div>
+
+  <div class="modal-overlay" data-modal-overlay hidden>
+    <div class="modal-box">
+      <p data-modal-texto></p>
+      <div class="acoes" style="justify-content:flex-end;">
+        <button type="button" data-modal-cancelar class="secundario">Cancelar</button>
+        <button type="button" data-modal-confirmar>Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  function gerarRequestId() {
+    return crypto.randomUUID();
+  }
+
+  function confirmarAcao(mensagem) {
+    return new Promise((resolve) => {
+      const overlay = document.querySelector('[data-modal-overlay]');
+      const texto = document.querySelector('[data-modal-texto]');
+      const btnConfirmar = document.querySelector('[data-modal-confirmar]');
+      const btnCancelar = document.querySelector('[data-modal-cancelar]');
+
+      texto.textContent = mensagem;
+      overlay.hidden = false;
+
+      function finalizar(resultado) {
+        overlay.hidden = true;
+        btnConfirmar.removeEventListener('click', onConfirmar);
+        btnCancelar.removeEventListener('click', onCancelar);
+        overlay.removeEventListener('click', onOverlayClick);
+        resolve(resultado);
+      }
+      function onConfirmar() { finalizar(true); }
+      function onCancelar() { finalizar(false); }
+      function onOverlayClick(evento) {
+        if (evento.target === overlay) finalizar(false);
+      }
+
+      btnConfirmar.addEventListener('click', onConfirmar);
+      btnCancelar.addEventListener('click', onCancelar);
+      overlay.addEventListener('click', onOverlayClick);
+    });
+  }
+
+  async function obterConfigSalesforce() {
+    const resposta = await fetch('/api/salesforce/status');
+    return resposta.json();
+  }
+
+  function truncarExtensionId(id) {
+    if (id.length <= 16) return id;
+    return id.slice(0, 8) + '…' + id.slice(-6);
+  }
+
+  function formatoDeIdValido(id) {
+    return /^[a-p]{32}$/.test(id);
+  }
+
+  function mostrarEstadoExtensionId(extensionId) {
+    const blocoConfigurado = document.querySelector('[data-sf-id-configurado]');
+    const blocoFormulario = document.querySelector('[data-sf-id-formulario]');
+    const resumo = document.querySelector('[data-sf-id-resumo]');
+
+    if (extensionId) {
+      resumo.textContent = truncarExtensionId(extensionId);
+      blocoConfigurado.hidden = false;
+      blocoFormulario.hidden = true;
+    } else {
+      blocoConfigurado.hidden = true;
+      blocoFormulario.hidden = false;
+    }
+  }
+
+  async function carregarEstadoExtensionId() {
+    try {
+      const config = await obterConfigSalesforce();
+      mostrarEstadoExtensionId(config.extensionId);
+    } catch (erro) {
+      // silencioso: o formulário de configuração fica visível por padrão.
+    }
+  }
+
+  async function salvarExtensionId() {
+    const input = document.getElementById('sfExtensionIdInput');
+    const valor = input.value.trim();
+
+    if (!valor) {
+      mostrarMensagemSf('Cole o ID da extensão antes de salvar.', 'erro');
+      return;
+    }
+
+    if (!formatoDeIdValido(valor)) {
+      const confirmar = await confirmarAcao('Isso não parece um ID de extensão válido (o esperado são 32 letras entre "a" e "p"). Salvar mesmo assim?');
+      if (!confirmar) return;
+    }
+
+    try {
+      const resposta = await fetch('/api/salesforce/extension-id', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ extensionId: valor }),
+      });
+      const resultado = await resposta.json();
+
+      if (resultado.success) {
+        mostrarEstadoExtensionId(resultado.extensionId);
+        input.value = '';
+        mostrarMensagemSf('ID da extensão salvo.', 'ok');
+        carregarQueryNoTextarea();
+      } else {
+        mostrarMensagemSf((resultado.error && resultado.error.message) || 'Falha ao salvar o ID.', 'erro');
+      }
+    } catch (erro) {
+      mostrarMensagemSf(erro.message, 'erro');
+    }
+  }
+
+  function trocarExtensionId() {
+    document.querySelector('[data-sf-id-configurado]').hidden = true;
+    document.querySelector('[data-sf-id-formulario]').hidden = false;
+    document.getElementById('sfExtensionIdInput').focus();
+  }
+
+  function enviarParaExtensao(extensionId, mensagem) {
+    return new Promise((resolve, reject) => {
+      if (!window.chrome || !chrome.runtime || !chrome.runtime.sendMessage) {
+        reject(new Error('CONNECTOR_NOT_AVAILABLE: extensão não detectada neste navegador.'));
+        return;
+      }
+
+      chrome.runtime.sendMessage(extensionId, mensagem, (resposta) => {
+        if (chrome.runtime.lastError) {
+          reject(new Error('CONNECTOR_NOT_INSTALLED: ' + chrome.runtime.lastError.message));
+          return;
+        }
+        resolve(resposta);
+      });
+    });
+  }
+
+  function mostrarMensagemSf(texto, classe) {
+    const elemento = document.querySelector('[data-sf-mensagem]');
+    elemento.hidden = false;
+    elemento.className = 'mensagem ' + classe;
+    elemento.textContent = texto;
+  }
+
+  async function testarConexaoSalesforce() {
+    limparTabelaSf();
+    limparDiagnosticoSf();
+    mostrarMensagemSf('Verificando...', '');
+
+    try {
+      const config = await obterConfigSalesforce();
+      if (!config.configured) {
+        mostrarMensagemSf('Integração não configurada — clique no ícone da extensão para copiar o ID e cole no campo acima.', 'erro');
+        return;
+      }
+
+      const resposta = await enviarParaExtensao(config.extensionId, {
+        type: 'SF_STATUS',
+        requestId: gerarRequestId(),
+      });
+
+      if (resposta && resposta.success && resposta.connected) {
+        mostrarMensagemSf('Conectado: aba Salesforce encontrada e sessão confirmada.', 'ok');
+      } else if (resposta && resposta.tabFound) {
+        mostrarMensagemSf('Aba Salesforce encontrada, mas sessão não confirmada.', 'erro');
+      } else {
+        mostrarMensagemSf('Nenhuma aba Salesforce autenticada foi encontrada.', 'erro');
+      }
+      renderizarTabelaStatusSf(resposta);
+    } catch (erro) {
+      mostrarMensagemSf(erro.message, 'erro');
+    }
+  }
+
+  async function executarConsultaEExibir(campoQuery, textoEspera) {
+    mostrarMensagemSf(textoEspera, '');
+
+    try {
+      const config = await obterConfigSalesforce();
+      if (!config.configured) {
+        mostrarMensagemSf('Integração não configurada — clique no ícone da extensão para copiar o ID e cole no campo acima.', 'erro');
+        return;
+      }
+
+      const respostaExtensao = await enviarParaExtensao(config.extensionId, {
+        type: 'SF_QUERY',
+        requestId: gerarRequestId(),
+        soql: config[campoQuery],
+      });
+
+      const respostaFlask = await fetch('/api/salesforce/test-query', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(respostaExtensao),
+      });
+      const resultado = await respostaFlask.json();
+
+      if (resultado.success) {
+        mostrarMensagemSf(`${resultado.count} registro(s) recebido(s).`, 'ok');
+        renderizarTabelaRegistrosSf(resultado.records);
+      } else {
+        mostrarMensagemSf((resultado.error && resultado.error.message) || 'Falha ao consultar.', 'erro');
+      }
+    } catch (erro) {
+      mostrarMensagemSf(erro.message, 'erro');
+    }
+  }
+
+  function testarConsultaSalesforce() {
+    limparTabelaSf();
+    limparDiagnosticoSf();
+    return executarConsultaEExibir('testQuery', 'Consultando produtos (teste)...');
+  }
+
+  function escaparHtml(valor) {
+    const div = document.createElement('div');
+    div.textContent = valor === null || valor === undefined ? '' : String(valor);
+    return div.innerHTML;
+  }
+
+  function limparDiagnosticoSf() {
+    document.querySelector('[data-sf-diagnostico-resultado]').innerHTML = '';
+  }
+
+  function renderizarTabelaStatusSf(resposta) {
+    const container = document.querySelector('[data-sf-diagnostico-resultado]');
+    const linhas = [
+      { rotulo: 'Aba Salesforce encontrada', valor: !!(resposta && resposta.tabFound) },
+      { rotulo: 'Sessão confirmada', valor: !!(resposta && resposta.connected) },
+    ];
+    const corpo = linhas.map(l => `
+      <tr>
+        <td>${l.rotulo}</td>
+        <td>${l.valor ? '<span class="sf-badge sf-badge-ok">Sim</span>' : '<span class="sf-badge sf-badge-erro">Não</span>'}</td>
+      </tr>
+    `).join('');
+
+    container.innerHTML = `
+      <div class="sf-tabela-wrap">
+        <table class="sf-tabela">
+          <thead><tr><th>Verificação</th><th>Resultado</th></tr></thead>
+          <tbody>${corpo}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function renderizarTabelaRegistrosSf(records) {
+    const container = document.querySelector('[data-sf-diagnostico-resultado]');
+
+    if (!records || records.length === 0) {
+      container.innerHTML = '<p class="sf-vazio">Nenhum registro retornado.</p>';
+      return;
+    }
+
+    const colunas = Object.keys(records[0]).filter(chave => chave !== 'attributes');
+    const cabecalho = colunas.map(c => `<th>${escaparHtml(c)}</th>`).join('');
+    const corpo = records.map(registro => {
+      const celulas = colunas.map(c => `<td>${escaparHtml(registro[c])}</td>`).join('');
+      return `<tr>${celulas}</tr>`;
+    }).join('');
+
+    container.innerHTML = `
+      <p class="sf-resumo"><strong>${records.length}</strong> registro(s).</p>
+      <div class="sf-tabela-wrap">
+        <table class="sf-tabela">
+          <thead><tr>${cabecalho}</tr></thead>
+          <tbody>${corpo}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  function limparTabelaSf() {
+    document.querySelector('[data-sf-tabela]').innerHTML = '';
+  }
+
+  const SF_COLUNAS_PRODUTOS = [
+    { chave: 'ean', rotulo: 'EAN', classe: 'sf-codigo' },
+    { chave: 'id_externo', rotulo: 'ID Externo', classe: 'sf-codigo' },
+    { chave: 'nome_produto', rotulo: 'Nome do Produto', classe: '' },
+    { chave: 'conta_fabricante', rotulo: 'Conta Fabricante', classe: '' },
+    { chave: 'tabela_preco', rotulo: 'Tabela de Preço', classe: '' },
+    { chave: 'embalagem', rotulo: 'Emb', classe: '' },
+    { chave: 'qtd_embalagem', rotulo: 'Qtd Emb', classe: 'sf-num' },
+    { chave: 'preco_unitario', rotulo: 'Preço', classe: 'sf-num' },
+    { chave: 'qtd_estoque', rotulo: 'Estoque', classe: 'sf-num' },
+    { chave: 'ativo', rotulo: 'Ativo', classe: '' },
+    { chave: 'local_deposito', rotulo: 'Depósito', classe: '' },
+  ];
+
+  function formatarCelulaSf(coluna, valor) {
+    if (coluna.chave === 'ativo') {
+      return valor
+        ? '<span class="sf-badge sf-badge-ok">Ativo</span>'
+        : '<span class="sf-badge sf-badge-erro">Inativo</span>';
+    }
+    if (valor === null || valor === undefined || valor === '') {
+      return '<span class="sf-vazio">&mdash;</span>';
+    }
+    if (coluna.chave === 'preco_unitario') {
+      return 'R$ ' + Number(valor).toFixed(2).replace('.', ',');
+    }
+    return escaparHtml(valor);
+  }
+
+  function renderizarTabelaProdutosSf(linhas, totalProdutos, totalLinhas) {
+    const container = document.querySelector('[data-sf-diagnostico-resultado]');
+    const LIMITE_EXIBICAO = 50;
+    const linhasExibidas = linhas.slice(0, LIMITE_EXIBICAO);
+
+    const cabecalho = SF_COLUNAS_PRODUTOS.map(c => `<th>${c.rotulo}</th>`).join('');
+    const corpo = linhasExibidas.map(linha => {
+      const celulas = SF_COLUNAS_PRODUTOS.map(c =>
+        `<td class="${c.classe}">${formatarCelulaSf(c, linha[c.chave])}</td>`
+      ).join('');
+      return `<tr>${celulas}</tr>`;
+    }).join('');
+
+    const aviso = linhas.length > LIMITE_EXIBICAO
+      ? `<p class="sf-truncado">Mostrando as primeiras ${LIMITE_EXIBICAO} de ${linhas.length} linhas.</p>`
+      : '';
+
+    container.innerHTML = `
+      <p class="sf-resumo"><strong>${totalProdutos}</strong> produto(s) do Salesforce &rarr; <strong>${totalLinhas}</strong> linha(s) (uma por tabela de preço).</p>
+      <div class="sf-tabela-wrap">
+        <table class="sf-tabela">
+          <thead><tr>${cabecalho}</tr></thead>
+          <tbody>${corpo}</tbody>
+        </table>
+      </div>
+      ${aviso}
+    `;
+  }
+
+  async function testarConsultaRealSalesforce() {
+    limparTabelaSf();
+    limparDiagnosticoSf();
+    mostrarMensagemSf('Executando consulta real (com subqueries)...', '');
+
+    try {
+      const config = await obterConfigSalesforce();
+      if (!config.configured) {
+        mostrarMensagemSf('Integração não configurada — clique no ícone da extensão para copiar o ID e cole no campo acima.', 'erro');
+        return;
+      }
+
+      const respostaExtensao = await enviarParaExtensao(config.extensionId, {
+        type: 'SF_QUERY',
+        requestId: gerarRequestId(),
+        soql: config.syncQuery,
+      });
+
+      const respostaFlask = await fetch('/api/salesforce/preview-products', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(respostaExtensao),
+      });
+      const resultado = await respostaFlask.json();
+
+      if (resultado.success) {
+        mostrarMensagemSf(`Consulta ok — ${resultado.totalProdutosSalesforce} produto(s) recebido(s).`, 'ok');
+        renderizarTabelaProdutosSf(resultado.linhas, resultado.totalProdutosSalesforce, resultado.totalLinhas);
+      } else {
+        mostrarMensagemSf((resultado.error && resultado.error.message) || 'Falha ao consultar.', 'erro');
+      }
+    } catch (erro) {
+      mostrarMensagemSf(erro.message, 'erro');
+    }
+  }
+
+  async function carregarQueryNoTextarea() {
+    try {
+      const config = await obterConfigSalesforce();
+      document.getElementById('sfQueryTextarea').value = config.syncQuery || '';
+      document.getElementById('sfQueryClientesTextarea').value = config.clientesQuery || '';
+      document.getElementById('sfQueryVendedoresTextarea').value = config.vendedoresQuery || '';
+      document.getElementById('sfQueryCondicoesPagamentoTextarea').value = config.condicoesPagamentoQuery || '';
+    } catch (erro) {
+      // silencioso: os textareas só ficam vazios, sem travar o resto da página.
+    }
+  }
+
+  async function salvarQuerySalesforce() {
+    const soql = document.getElementById('sfQueryTextarea').value;
+
+    try {
+      const resposta = await fetch('/api/salesforce/query', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ soql }),
+      });
+      const resultado = await resposta.json();
+
+      if (resultado.success) {
+        document.getElementById('sfQueryTextarea').value = resultado.syncQuery;
+        mostrarMensagemSf('Consulta salva. Os botões acima já usam a nova versão.', 'ok');
+      } else {
+        mostrarMensagemSf((resultado.error && resultado.error.message) || 'Falha ao salvar a consulta.', 'erro');
+      }
+    } catch (erro) {
+      mostrarMensagemSf(erro.message, 'erro');
+    }
+  }
+
+  async function restaurarQueryPadraoSalesforce() {
+    const confirmado = await confirmarAcao('Restaurar a consulta padrão de sincronização de produtos? A versão editada será descartada.');
+    if (!confirmado) return;
+
+    try {
+      const resposta = await fetch('/api/salesforce/query/reset', { method: 'POST' });
+      const resultado = await resposta.json();
+
+      if (resultado.success) {
+        document.getElementById('sfQueryTextarea').value = resultado.syncQuery;
+        mostrarMensagemSf('Consulta restaurada para o padrão.', 'ok');
+      } else {
+        mostrarMensagemSf((resultado.error && resultado.error.message) || 'Falha ao restaurar a consulta.', 'erro');
+      }
+    } catch (erro) {
+      mostrarMensagemSf(erro.message, 'erro');
+    }
+  }
+
+  async function salvarQueryClientesSalesforce() {
+    const soql = document.getElementById('sfQueryClientesTextarea').value;
+
+    try {
+      const resposta = await fetch('/api/salesforce/query-clientes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ soql }),
+      });
+      const resultado = await resposta.json();
+
+      if (resultado.success) {
+        document.getElementById('sfQueryClientesTextarea').value = resultado.clientesQuery;
+        mostrarMensagemSf('Consulta de clientes salva. O botão "Atualizar Tabela do Cliente" já usa a nova versão.', 'ok');
+      } else {
+        mostrarMensagemSf((resultado.error && resultado.error.message) || 'Falha ao salvar a consulta.', 'erro');
+      }
+    } catch (erro) {
+      mostrarMensagemSf(erro.message, 'erro');
+    }
+  }
+
+  async function restaurarQueryClientesPadraoSalesforce() {
+    const confirmado = await confirmarAcao('Restaurar a consulta padrão de sincronização de clientes? A versão editada será descartada.');
+    if (!confirmado) return;
+
+    try {
+      const resposta = await fetch('/api/salesforce/query-clientes/reset', { method: 'POST' });
+      const resultado = await resposta.json();
+
+      if (resultado.success) {
+        document.getElementById('sfQueryClientesTextarea').value = resultado.clientesQuery;
+        mostrarMensagemSf('Consulta de clientes restaurada para o padrão.', 'ok');
+      } else {
+        mostrarMensagemSf((resultado.error && resultado.error.message) || 'Falha ao restaurar a consulta.', 'erro');
+      }
+    } catch (erro) {
+      mostrarMensagemSf(erro.message, 'erro');
+    }
+  }
+
+  async function salvarQueryVendedoresSalesforce() {
+    const soql = document.getElementById('sfQueryVendedoresTextarea').value;
+
+    try {
+      const resposta = await fetch('/api/salesforce/query-vendedores', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ soql }),
+      });
+      const resultado = await resposta.json();
+
+      if (resultado.success) {
+        document.getElementById('sfQueryVendedoresTextarea').value = resultado.vendedoresQuery;
+        mostrarMensagemSf('Consulta de vendedores salva. O botão "Atualizar Vendedores" já usa a nova versão.', 'ok');
+      } else {
+        mostrarMensagemSf((resultado.error && resultado.error.message) || 'Falha ao salvar a consulta.', 'erro');
+      }
+    } catch (erro) {
+      mostrarMensagemSf(erro.message, 'erro');
+    }
+  }
+
+  async function restaurarQueryVendedoresPadraoSalesforce() {
+    const confirmado = await confirmarAcao('Restaurar a consulta padrão de sincronização de vendedores? A versão editada será descartada.');
+    if (!confirmado) return;
+
+    try {
+      const resposta = await fetch('/api/salesforce/query-vendedores/reset', { method: 'POST' });
+      const resultado = await resposta.json();
+
+      if (resultado.success) {
+        document.getElementById('sfQueryVendedoresTextarea').value = resultado.vendedoresQuery;
+        mostrarMensagemSf('Consulta de vendedores restaurada para o padrão.', 'ok');
+      } else {
+        mostrarMensagemSf((resultado.error && resultado.error.message) || 'Falha ao restaurar a consulta.', 'erro');
+      }
+    } catch (erro) {
+      mostrarMensagemSf(erro.message, 'erro');
+    }
+  }
+
+  async function salvarQueryCondicoesPagamentoSalesforce() {
+    const soql = document.getElementById('sfQueryCondicoesPagamentoTextarea').value;
+
+    try {
+      const resposta = await fetch('/api/salesforce/query-condicoes-pagamento', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ soql }),
+      });
+      const resultado = await resposta.json();
+
+      if (resultado.success) {
+        document.getElementById('sfQueryCondicoesPagamentoTextarea').value = resultado.condicoesPagamentoQuery;
+        mostrarMensagemSf('Consulta de condições de pagamento salva. O botão "Atualizar Condições de Pagamento" já usa a nova versão.', 'ok');
+      } else {
+        mostrarMensagemSf((resultado.error && resultado.error.message) || 'Falha ao salvar a consulta.', 'erro');
+      }
+    } catch (erro) {
+      mostrarMensagemSf(erro.message, 'erro');
+    }
+  }
+
+  async function restaurarQueryCondicoesPagamentoPadraoSalesforce() {
+    const confirmado = await confirmarAcao('Restaurar a consulta padrão de sincronização de condições de pagamento? A versão editada será descartada.');
+    if (!confirmado) return;
+
+    try {
+      const resposta = await fetch('/api/salesforce/query-condicoes-pagamento/reset', { method: 'POST' });
+      const resultado = await resposta.json();
+
+      if (resultado.success) {
+        document.getElementById('sfQueryCondicoesPagamentoTextarea').value = resultado.condicoesPagamentoQuery;
+        mostrarMensagemSf('Consulta de condições de pagamento restaurada para o padrão.', 'ok');
+      } else {
+        mostrarMensagemSf((resultado.error && resultado.error.message) || 'Falha ao restaurar a consulta.', 'erro');
+      }
+    } catch (erro) {
+      mostrarMensagemSf(erro.message, 'erro');
+    }
+  }
+
+  document.getElementById('btnSfStatus').addEventListener('click', testarConexaoSalesforce);
+  document.getElementById('btnSfQuery').addEventListener('click', testarConsultaSalesforce);
+  document.getElementById('btnSfSyncQuery').addEventListener('click', testarConsultaRealSalesforce);
+  document.getElementById('btnSfSalvarQuery').addEventListener('click', salvarQuerySalesforce);
+  document.getElementById('btnSfRestaurarQuery').addEventListener('click', restaurarQueryPadraoSalesforce);
+  document.getElementById('btnSfSalvarQueryClientes').addEventListener('click', salvarQueryClientesSalesforce);
+  document.getElementById('btnSfRestaurarQueryClientes').addEventListener('click', restaurarQueryClientesPadraoSalesforce);
+  document.getElementById('btnSfSalvarQueryVendedores').addEventListener('click', salvarQueryVendedoresSalesforce);
+  document.getElementById('btnSfRestaurarQueryVendedores').addEventListener('click', restaurarQueryVendedoresPadraoSalesforce);
+  document.getElementById('btnSfSalvarQueryCondicoesPagamento').addEventListener('click', salvarQueryCondicoesPagamentoSalesforce);
+  document.getElementById('btnSfRestaurarQueryCondicoesPagamento').addEventListener('click', restaurarQueryCondicoesPagamentoPadraoSalesforce);
+  document.getElementById('btnSfSalvarId').addEventListener('click', salvarExtensionId);
+  document.getElementById('btnSfTrocarId').addEventListener('click', trocarExtensionId);
+
+  document.querySelectorAll('.aba-query').forEach(botao => {
+    botao.addEventListener('click', () => {
+      const entidade = botao.dataset.entidade;
+      document.querySelectorAll('.aba-query').forEach(b => b.classList.remove('ativa'));
+      botao.classList.add('ativa');
+      document.querySelectorAll('.sf-query-panel').forEach(painel => {
+        painel.hidden = painel.dataset.entidade !== entidade;
+      });
+    });
+  });
+
+  carregarEstadoExtensionId();
+  carregarQueryNoTextarea();
+</script>
+
+<script>
+  // Enquanto a tela estiver travada (senha de segurança definida — ver
+  // app_config.servidor_correcoes_travado), guarda aqui a senha já
+  // conferida num desbloqueio nesta mesma visita à página, só pra poder
+  // reenviar junto do Salvar sem pedir de novo. Nunca persiste em
+  // localStorage/sessionStorage — some ao recarregar a página.
+  let senhaServidorCorrecoesVerificada = '';
+
+  function aplicarEstadoServidorCorrecoes(config) {
+    const travado = !!config.servidorCorrecoesTravado;
+    document.querySelector('[data-servidor-correcoes-travado]').hidden = !travado;
+    document.querySelector('[data-campo-senha-desbloqueio]').hidden = !travado;
+    document.querySelector('[data-acoes-desbloquear]').hidden = !travado;
+    document.querySelector('[data-campos-servidor-correcoes]').hidden = travado;
+    document.querySelector('[data-campo-senha-nova-primeira-vez]').hidden = travado;
+    document.querySelector('[data-campo-trocar-senha]').hidden = !travado;
+
+    if (!travado) {
+      document.getElementById('txtServidorCorrecoesUrl').value = config.servidorCorrecoesUrl || '';
+      document.getElementById('txtServidorCorrecoesToken').value = config.servidorCorrecoesToken || '';
+      document.getElementById('txtServidorCorrecoesResponsavel').value = config.servidorCorrecoesResponsavel || '';
+    }
+  }
+
+  async function carregarConfiguracoesGerais() {
+    try {
+      const resposta = await fetch('/api/configuracoes');
+      const config = await resposta.json();
+      document.getElementById('chkPermitirMultiplasEmpresas').checked = !!config.permitirMultiplasEmpresas;
+      aplicarEstadoServidorCorrecoes(config);
+    } catch (erro) {
+      // silencioso: checkbox fica desmarcado (padrão seguro) se não conseguir carregar.
+    }
+  }
+
+  document.getElementById('btnDesbloquearServidorCorrecoes').addEventListener('click', async () => {
+    const mensagem = document.querySelector('[data-servidor-correcoes-mensagem]');
+    const senha = document.getElementById('txtServidorCorrecoesSenhaDesbloqueio').value;
+
+    try {
+      const resposta = await fetch('/api/configuracoes/servidor-correcoes/desbloquear', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ senha }),
+      });
+      const resultado = await resposta.json();
+
+      mensagem.hidden = false;
+      if (!resultado.ok) {
+        mensagem.className = 'mensagem erro';
+        mensagem.textContent = resultado.mensagem || 'Falha ao desbloquear.';
+        return;
+      }
+
+      senhaServidorCorrecoesVerificada = senha;
+      aplicarEstadoServidorCorrecoes({
+        servidorCorrecoesTravado: false,
+        servidorCorrecoesUrl: resultado.url,
+        servidorCorrecoesToken: resultado.token,
+        servidorCorrecoesResponsavel: resultado.responsavel,
+      });
+      document.querySelector('[data-campo-trocar-senha]').hidden = false;
+      document.getElementById('txtServidorCorrecoesSenhaDesbloqueio').value = '';
+
+      mensagem.className = 'mensagem ok';
+      mensagem.textContent = 'Desbloqueado — pode editar e salvar.';
+    } catch (erro) {
+      mensagem.hidden = false;
+      mensagem.className = 'mensagem erro';
+      mensagem.textContent = 'Falha ao desbloquear: ' + erro.message;
+    }
+  });
+
+  document.getElementById('btnSalvarServidorCorrecoes').addEventListener('click', async () => {
+    const mensagem = document.querySelector('[data-servidor-correcoes-mensagem]');
+    const jaEstavaTravado = !document.querySelector('[data-campo-trocar-senha]').hidden;
+
+    const corpo = {
+      url: document.getElementById('txtServidorCorrecoesUrl').value,
+      token: document.getElementById('txtServidorCorrecoesToken').value,
+      responsavel: document.getElementById('txtServidorCorrecoesResponsavel').value,
+    };
+    if (jaEstavaTravado) {
+      corpo.senha = senhaServidorCorrecoesVerificada;
+      corpo.nova_senha = document.getElementById('txtServidorCorrecoesTrocarSenha').value;
+    } else {
+      corpo.senha = document.getElementById('txtServidorCorrecoesSenhaNova').value;
+    }
+
+    try {
+      const resposta = await fetch('/api/configuracoes/servidor-correcoes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(corpo),
+      });
+      const resultado = await resposta.json();
+
+      mensagem.hidden = false;
+      if (!resultado.ok) {
+        mensagem.className = 'mensagem erro';
+        mensagem.textContent = resultado.mensagem || 'Falha ao salvar.';
+        return;
+      }
+
+      mensagem.className = 'mensagem ok';
+      mensagem.textContent = 'Configuração salva e travada por senha.';
+
+      senhaServidorCorrecoesVerificada = '';
+      document.getElementById('txtServidorCorrecoesSenhaNova').value = '';
+      document.getElementById('txtServidorCorrecoesTrocarSenha').value = '';
+
+      // A gravação sempre trava a tela (ou mantém travada) — recarrega o
+      // estado pra esconder os valores de novo, igual uma página nova.
+      const respostaConfig = await fetch('/api/configuracoes');
+      aplicarEstadoServidorCorrecoes(await respostaConfig.json());
+    } catch (erro) {
+      mensagem.hidden = false;
+      mensagem.className = 'mensagem erro';
+      mensagem.textContent = 'Falha ao salvar: ' + erro.message;
+    }
+  });
+
+  document.getElementById('chkPermitirMultiplasEmpresas').addEventListener('change', async (evento) => {
+    const valor = evento.target.checked;
+    const mensagem = document.querySelector('[data-config-mensagem]');
+
+    try {
+      const resposta = await fetch('/api/configuracoes/permitir-multiplas-empresas', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ valor }),
+      });
+      await resposta.json();
+
+      mensagem.hidden = false;
+      mensagem.className = 'mensagem ok';
+      mensagem.textContent = valor
+        ? 'Salvo: agora é permitido misturar empresas diferentes no mesmo lote.'
+        : 'Salvo: lotes com empresas diferentes voltam a ser bloqueados (padrão).';
+    } catch (erro) {
+      evento.target.checked = !valor;
+      mensagem.hidden = false;
+      mensagem.className = 'mensagem erro';
+      mensagem.textContent = 'Falha ao salvar: ' + erro.message;
+    }
+  });
+
+  carregarConfiguracoesGerais();
+</script>
+</body>
+</html>

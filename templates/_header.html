@@ -1,0 +1,418 @@
+<nav class="app-nav">
+  <span class="app-nav-brand">
+    <svg width="20" height="16" viewBox="0 0 26 20" fill="none"><rect x="1" y="1" width="24" height="18" rx="3" stroke="#480e65" stroke-width="1.6"/><path d="M2 3L13 12L24 3" stroke="#480e65" stroke-width="1.6" stroke-linecap="round"/></svg>
+    Exportador de Pedidos
+  </span>
+  <span class="app-nav-links">
+    <a href="/" class="{{ 'ativo' if request.endpoint == 'index' else '' }}">Exportar pedidos</a>
+    <a href="/atualizacoes" class="{{ 'ativo' if request.endpoint == 'atualizacoes' else '' }}">Atualizações</a>
+    <a href="/cadastro/embalagens" class="{{ 'ativo' if request.endpoint == 'cadastro_embalagens' else '' }}">Embalagens</a>
+    <a href="/relatorios" class="{{ 'ativo' if request.endpoint == 'relatorios' else '' }}">Relatórios</a>
+    <a href="/config" class="{{ 'ativo' if request.endpoint == 'cadastro' else '' }}">Configurações</a>
+    <a href="/ajuda" class="{{ 'ativo' if request.endpoint == 'ajuda' else '' }}">Ajuda</a>
+  </span>
+</nav>
+
+<style>
+  .fab-wrap{
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+  }
+
+  .fab-toast{
+    max-width: 320px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    line-height: 1.4;
+    padding: 10px 14px;
+    border-radius: 10px;
+    box-shadow: 0 12px 28px -8px rgba(72,14,101,0.35);
+    white-space: pre-line;
+  }
+
+  .fab-toast.ok{ background: var(--green-soft, #e3fdf0); color: var(--purple-deep, #33094a); }
+  .fab-toast.erro{ background: var(--red-soft, #fde8ef); color: var(--red, #b6335f); }
+
+  .fab-atualizar{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(72,14,101,0.68);
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+    backdrop-filter: blur(18px) saturate(180%);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.28);
+    text-decoration: none;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 13.5px;
+    padding: 13px 20px;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: 0 12px 28px -8px rgba(72,14,101,0.55), inset 0 1px 0 rgba(255,255,255,0.25);
+    transition: background .15s ease, transform .15s ease, box-shadow .15s ease;
+  }
+
+  /* Sem suporte a backdrop-filter (raro hoje em dia): cai pra fundo solido,
+     senão o texto branco perderia contraste sobre um vidro sem desfoque. */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){
+    .fab-atualizar{ background: var(--purple, #480e65); }
+  }
+
+  .fab-atualizar:hover{
+    background: rgba(51,9,74,0.78);
+    transform: translateY(-2px);
+    box-shadow: 0 16px 32px -8px rgba(72,14,101,0.6), inset 0 1px 0 rgba(255,255,255,0.3);
+  }
+
+  .fab-atualizar:active{ transform: translateY(0); }
+
+  .fab-atualizar svg{ flex-shrink: 0; }
+
+  .fab-atualizar.girando svg{
+    animation: fabGirar 1s linear infinite;
+    transform-origin: center;
+  }
+
+  @keyframes fabGirar{
+    to{ transform: rotate(360deg); }
+  }
+
+  @media (max-width: 480px){
+    .fab-wrap{ bottom: 16px; right: 16px; }
+    .fab-atualizar{ padding: 12px 16px; }
+    .fab-atualizar .fab-texto{ display: none; }
+    .fab-toast{ max-width: calc(100vw - 32px); }
+  }
+
+  .fab-modal-overlay{
+    position: fixed;
+    inset: 0;
+    background: rgba(32,26,44,0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 60;
+    padding: 20px;
+  }
+
+  .fab-modal-overlay:not([hidden]){ display: flex; }
+
+  .fab-modal-box{
+    background: white;
+    border-radius: 16px;
+    max-width: 420px;
+    width: 100%;
+    padding: 24px 26px;
+    box-shadow: 0 30px 60px -20px rgba(51,9,74,0.35);
+  }
+
+  .fab-modal-box p{
+    margin: 0 0 18px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: var(--ink, #201a2c);
+  }
+
+  .fab-modal-acoes{
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 14px;
+  }
+
+  .fab-modal-acoes button.secundario{
+    background: #cabce0;
+    color: var(--purple-deep, #33094a);
+    box-shadow: none;
+  }
+
+  .fab-modal-acoes button.secundario:hover{ background: #b9a8d8; }
+</style>
+
+<div class="fab-wrap">
+  <div class="fab-toast" id="fabToast" hidden></div>
+  <button type="button" class="fab-atualizar" id="btnFabAtualizarTudo" title="Atualizar tudo (Salesforce)">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M23 4v6h-6"/>
+      <path d="M1 20v-6h6"/>
+      <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"/>
+      <path d="M20.49 15a9 9 0 0 1-14.85 3.36L1 14"/>
+    </svg>
+    <span class="fab-texto" id="fabTexto">Atualizar tudo</span>
+  </button>
+</div>
+
+<div class="fab-modal-overlay" id="fabConfirmOverlay" hidden>
+  <div class="fab-modal-box">
+    <p id="fabConfirmTexto"></p>
+    <div class="fab-modal-acoes">
+      <button type="button" class="secundario" id="fabConfirmCancelar">Cancelar</button>
+      <button type="button" id="fabConfirmConfirmar">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  // Botão flutuante "Atualizar tudo" — presente em todas as páginas (este
+  // arquivo é incluído por index.html, cadastro.html e embalagens.html).
+  // A sincronização de verdade roda dentro do service worker da extensão
+  // do Salesforce (background.js), não aqui: assim ela continua rodando
+  // mesmo que o usuário navegue para outra página no meio do processo —
+  // esta página só dispara o início e faz polling do status pra mostrar
+  // o progresso. Empacotado num IIFE pra não colidir com nomes de função
+  // iguais que cada página já declara no próprio <script> (ex.: a página
+  // de Configurações tem sua própria "enviarParaExtensao").
+  const btn = document.getElementById('btnFabAtualizarTudo');
+  const textoEl = document.getElementById('fabTexto');
+  const toastEl = document.getElementById('fabToast');
+  const confirmOverlay = document.getElementById('fabConfirmOverlay');
+  const confirmTexto = document.getElementById('fabConfirmTexto');
+  const confirmBtnConfirmar = document.getElementById('fabConfirmConfirmar');
+  const confirmBtnCancelar = document.getElementById('fabConfirmCancelar');
+
+  if (!btn) return;
+
+  let intervaloPoll = null;
+  // sessionStorage (não uma variável comum) porque cada página é um
+  // carregamento novo — sem isso, ao navegar para outra tela logo depois
+  // de um "Atualizar tudo" terminar, a nova página não tem como saber que
+  // aquele resultado já foi mostrado e exibe o toast de novo.
+  const CHAVE_ULTIMO_CONCLUIDO = 'exportaPedido.fabUltimoConcluidoMostrado';
+
+  function lerUltimoConcluidoMostrado(){
+    try {
+      const valor = sessionStorage.getItem(CHAVE_ULTIMO_CONCLUIDO);
+      return valor === null ? null : Number(valor);
+    } catch (erro) {
+      return null;
+    }
+  }
+
+  function salvarUltimoConcluidoMostrado(valor){
+    try {
+      sessionStorage.setItem(CHAVE_ULTIMO_CONCLUIDO, String(valor));
+    } catch (erro) {
+      // sessionStorage indisponível (ex.: navegação privada) — o toast
+      // pode reaparecer ao navegar, sem quebrar o resto do fluxo.
+    }
+  }
+
+  let ultimoConcluidoMostrado = lerUltimoConcluidoMostrado();
+
+  function confirmarAcaoFab(mensagem){
+    return new Promise((resolve) => {
+      confirmTexto.textContent = mensagem;
+      confirmOverlay.hidden = false;
+
+      function finalizar(resultado){
+        confirmOverlay.hidden = true;
+        confirmBtnConfirmar.removeEventListener('click', onConfirmar);
+        confirmBtnCancelar.removeEventListener('click', onCancelar);
+        confirmOverlay.removeEventListener('click', onOverlayClick);
+        resolve(resultado);
+      }
+      function onConfirmar(){ finalizar(true); }
+      function onCancelar(){ finalizar(false); }
+      function onOverlayClick(evento){
+        if (evento.target === confirmOverlay) finalizar(false);
+      }
+
+      confirmBtnConfirmar.addEventListener('click', onConfirmar);
+      confirmBtnCancelar.addEventListener('click', onCancelar);
+      confirmOverlay.addEventListener('click', onOverlayClick);
+    });
+  }
+
+  let timeoutToast = null;
+
+  function mostrarToast(texto, classe, duracaoMs){
+    clearTimeout(timeoutToast);
+    toastEl.textContent = texto;
+    toastEl.className = 'fab-toast ' + classe;
+    toastEl.hidden = false;
+    timeoutToast = setTimeout(esconderToast, duracaoMs || (classe === 'erro' ? 12000 : 8000));
+  }
+
+  function esconderToast(){
+    clearTimeout(timeoutToast);
+    timeoutToast = null;
+    toastEl.hidden = true;
+  }
+
+  function enviarParaExtensao(extensionId, mensagem){
+    return new Promise((resolve, reject) => {
+      if (!window.chrome || !chrome.runtime || !chrome.runtime.sendMessage){
+        reject(new Error('Extensão do Salesforce não detectada neste navegador.'));
+        return;
+      }
+      chrome.runtime.sendMessage(extensionId, mensagem, (resposta) => {
+        if (chrome.runtime.lastError){
+          reject(new Error('Extensão não instalada ou não respondeu: ' + chrome.runtime.lastError.message));
+          return;
+        }
+        resolve(resposta);
+      });
+    });
+  }
+
+  async function obterExtensionId(){
+    const resposta = await fetch('/api/salesforce/status');
+    const config = await resposta.json();
+    return config.extensionId || null;
+  }
+
+  function pararPolling(){
+    if (intervaloPoll){
+      clearInterval(intervaloPoll);
+      intervaloPoll = null;
+    }
+  }
+
+  let rodandoAtual = false;
+
+  function aplicarEstado(estado){
+    rodandoAtual = Boolean(estado.rodando);
+
+    if (estado.rodando){
+      btn.classList.add('girando');
+      btn.title = 'Clique para cancelar a atualização em andamento';
+      textoEl.textContent = estado.passoAtual
+        ? `${estado.passoAtual}... (${estado.passoIndice}/${estado.totalPassos})`
+        : 'Iniciando...';
+      esconderToast();
+      return;
+    }
+
+    btn.classList.remove('girando');
+    btn.title = 'Atualizar tudo (Salesforce)';
+    textoEl.textContent = 'Atualizar tudo';
+
+    if (estado.concluidoEm && estado.concluidoEm !== ultimoConcluidoMostrado){
+      ultimoConcluidoMostrado = estado.concluidoEm;
+      salvarUltimoConcluidoMostrado(estado.concluidoEm);
+      if (estado.erro){
+        mostrarToast(estado.erro, 'erro');
+      } else if (estado.resumos && estado.resumos.length){
+        const ultimo = estado.resumos.length - 1;
+        const linhas = estado.resumos.map((resumo, indice) => indice === ultimo ? `${resumo}.` : resumo);
+        mostrarToast(`Atualização completa!\n${linhas.join('\n')}`, 'ok');
+      }
+    }
+  }
+
+  // O aviso de "cadastro desatualizado" (banner da tela de Exportar pedidos)
+  // é renderizado uma vez só, no carregamento da página — se o cadastro fica
+  // fresco de novo enquanto o usuário já está nela (sincronização via FAB,
+  // via botão individual em /atualizacoes, ou qualquer outro jeito), o
+  // aviso continuaria na tela até um F5 manual. Em vez de depender do
+  // estado da extensão (que só sabe do fluxo "Atualizar tudo"), consulta
+  // direto o servidor — pega qualquer forma de atualização.
+  if (document.body.dataset.cadastroDesatualizado === 'true'){
+    const intervaloCadastro = setInterval(async () => {
+      try {
+        const resposta = await fetch('/api/cadastro-status');
+        const estado = await resposta.json();
+        if (!estado.desatualizado){
+          clearInterval(intervaloCadastro);
+          window.location.reload();
+        }
+      } catch (erro) {
+        // Consulta silenciosa — uma falha de rede não deve incomodar o
+        // usuário; só tenta de novo no próximo intervalo.
+      }
+    }, 10000);
+  }
+
+  async function consultarStatus(extensionId){
+    try {
+      const estado = await enviarParaExtensao(extensionId, { type: 'SF_SYNC_ALL_STATUS', requestId: crypto.randomUUID() });
+      if (!estado || !estado.success) return;
+
+      aplicarEstado(estado);
+      if (!estado.rodando) pararPolling();
+    } catch (erro) {
+      // Poll de status silencioso — não interrompe o usuário por isso.
+      pararPolling();
+    }
+  }
+
+  function iniciarPolling(extensionId){
+    if (intervaloPoll) return;
+    intervaloPoll = setInterval(() => consultarStatus(extensionId), 1500);
+  }
+
+  async function verificarEstadoAoCarregar(){
+    try {
+      const extensionId = await obterExtensionId();
+      if (!extensionId) return;
+
+      const estado = await enviarParaExtensao(extensionId, { type: 'SF_SYNC_ALL_STATUS', requestId: crypto.randomUUID() });
+      if (!estado || !estado.success) return;
+
+      aplicarEstado(estado);
+      if (estado.rodando) iniciarPolling(extensionId);
+    } catch (erro) {
+      // Extensão não instalada neste navegador — o botão só avisa disso
+      // quando o usuário efetivamente clicar, sem incomodar no carregamento.
+    }
+  }
+
+  async function cancelarAtualizacao(){
+    const confirmado = await confirmarAcaoFab('Cancelar a atualização em andamento?');
+    if (!confirmado) return;
+
+    try {
+      const extensionId = await obterExtensionId();
+      if (!extensionId) return;
+
+      const estado = await enviarParaExtensao(extensionId, { type: 'SF_SYNC_ALL_CANCEL', requestId: crypto.randomUUID() });
+      if (estado && estado.success) aplicarEstado(estado);
+    } catch (erro) {
+      mostrarToast(erro.message, 'erro');
+    }
+  }
+
+  btn.addEventListener('click', async () => {
+    if (rodandoAtual){
+      cancelarAtualizacao();
+      return;
+    }
+
+    const confirmado = await confirmarAcaoFab(
+      'Isso vai consultar o Salesforce e gravar/atualizar Produtos, Tabela do Cliente, Vendedores e Condições de Pagamento, um após o outro ' +
+      '(e, se o servidor central de correções estiver configurado em Configurações, também sincroniza as correções de embalagem e o de/para de código do cliente). Continuar?'
+    );
+    if (!confirmado) return;
+
+    try {
+      const extensionId = await obterExtensionId();
+      if (!extensionId){
+        mostrarToast('Integração com Salesforce não configurada — vá em Configurações e cole o ID da extensão.', 'erro');
+        return;
+      }
+
+      const estado = await enviarParaExtensao(extensionId, { type: 'SF_SYNC_ALL_START', requestId: crypto.randomUUID() });
+      if (!estado || !estado.success){
+        mostrarToast((estado && estado.error && estado.error.message) || 'Não foi possível iniciar a atualização.', 'erro');
+        return;
+      }
+
+      aplicarEstado(estado);
+      iniciarPolling(extensionId);
+    } catch (erro) {
+      mostrarToast(erro.message, 'erro');
+    }
+  });
+
+  verificarEstadoAoCarregar();
+})();
+</script>

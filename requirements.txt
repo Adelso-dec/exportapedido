@@ -1,0 +1,8 @@
+Flask
+beautifulsoup4
+openpyxl
+lxml
+gunicorn
+extract-msg
+pdfplumber
+reportlab

@@ -1,0 +1,2329 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exportador de Pedidos</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23480e65'/%3E%3Crect x='7' y='9' width='18' height='14' rx='2.5' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M8 10L16 17L24 10' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #f6f4fb;
+    --card: #ffffff;
+    --ink: #201a2c;
+    --muted: #6c6478;
+    --line: #e6e1f0;
+    --purple: #480e65;
+    --purple-deep: #33094a;
+    --green: #00e56b;
+    --green-soft: #e3fdf0;
+    --red: #b6335f;
+    --red-soft: #fde8ef;
+  }
+
+  *{ box-sizing: border-box; }
+
+  /* Garante que o atributo "hidden" sempre vença, mesmo quando o próprio
+     componente também define "display" (ex.: ".pasta-pedidos-retomar{
+     display:flex }") — sem isso, as duas regras empatam em especificidade
+     e a ordem no stylesheet decide, escondendo "hidden" na prática. */
+  [hidden]{ display: none !important; }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  [tabindex]:focus-visible{
+    outline: 2px solid var(--purple);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  body{
+    font-family: 'Inter', Arial, sans-serif;
+    background: var(--bg);
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(72,14,101,0.07) 1px, transparent 0);
+    background-size: 22px 22px;
+    color: var(--ink);
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+
+  .page{
+    width: 100%;
+    max-width: 880px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .app-nav{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    row-gap: 6px;
+    margin-bottom: 16px;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .app-nav-brand{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--purple-deep);
+  }
+
+  .app-nav-links{ display: flex; gap: 4px; flex-wrap: wrap; }
+
+  .app-nav-links a{
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    text-decoration: none;
+    transition: background .15s ease, color .15s ease;
+  }
+
+  .app-nav-links a:hover{ background: var(--green-soft); color: var(--purple-deep); }
+  .app-nav-links a.ativo{ background: var(--purple); color: white; }
+
+  .card{
+    width: 100%;
+    background: var(--card);
+    border-radius: 20px;
+    border: 1px solid var(--line);
+    box-shadow: 0 30px 60px -20px rgba(51,9,74,0.25);
+    padding: 40px 40px 36px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before{
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, var(--purple), var(--green));
+  }
+
+  .eyebrow{
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--purple);
+    background: var(--green-soft);
+    border: 1px solid rgba(72,14,101,0.12);
+    padding: 5px 12px;
+    border-radius: 999px;
+    margin-bottom: 18px;
+  }
+
+  .eyebrow .dot{
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 0 3px rgba(0,229,107,0.2);
+  }
+
+  h1{
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 30px;
+    line-height: 1.15;
+    margin: 0 0 8px;
+    color: var(--purple-deep);
+    letter-spacing: -0.01em;
+  }
+
+  .subtitle{
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.55;
+    margin: 0 0 30px;
+    max-width: 46ch;
+  }
+
+  .motif{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 26px;
+  }
+
+  .motif svg{ flex-shrink: 0; }
+
+  .motif-track{
+    flex: 1;
+    height: 1px;
+    background: repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 12px);
+  }
+
+  .motif-label{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  form{ margin: 0; }
+
+  .dropzone{
+    border: 1.5px dashed #cabce0;
+    border-radius: 14px;
+    background: #fbfaff;
+    padding: 30px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color .18s ease, background .18s ease, transform .18s ease;
+    position: relative;
+  }
+
+  .dropzone:hover{
+    border-color: var(--purple);
+    background: #f6f1fb;
+  }
+
+  .dropzone.dragover{
+    border-color: var(--green);
+    background: var(--green-soft);
+    transform: scale(1.01);
+  }
+
+  .dropzone svg{ margin-bottom: 10px; }
+
+  .dropzone-title{
+    font-weight: 600;
+    font-size: 15px;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .dropzone-hint{
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .dropzone-hint strong{
+    color: var(--purple);
+    font-weight: 600;
+  }
+
+  input[type="file"]{
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  #filelist{
+    list-style: none;
+    margin: 16px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  #filelist li{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    color: var(--ink);
+    background: #f9f7fd;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 12px;
+    animation: rise .25s ease both;
+  }
+
+  #filelist li .fname{
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  #filelist li .fsize{
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  #filelist li .remove-file{
+    width: 22px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #fde8ef;
+    color: #b6335f;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid rgba(182,51,95,0.12);
+    flex-shrink: 0;
+  }
+
+  #filelist li .remove-file:hover{
+    background: #fbd2e0;
+  }
+
+  @keyframes rise{
+    from{ opacity: 0; transform: translateY(4px); }
+    to{ opacity: 1; transform: translateY(0); }
+  }
+
+  .pasta-pedidos{
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #fbfaff;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+
+  .pasta-pedidos-header{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .pasta-pedidos-header-topo{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .pasta-pedidos-filtros{
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .pasta-pedidos-filtros input{
+    flex: 1;
+    min-width: 130px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    font-family: 'Inter', sans-serif;
+    font-size: 12.5px;
+    color: var(--ink);
+  }
+
+  .pasta-pedidos-filtros input::placeholder{ color: var(--muted); }
+
+  .pasta-pedidos-titulo{
+    font-weight: 600;
+    font-size: 13.5px;
+    color: var(--ink);
+  }
+
+  .pasta-pedidos button.secundario{
+    background: #cabce0;
+    color: var(--purple-deep);
+    box-shadow: none;
+    font-size: 13px;
+    padding: 8px 14px;
+  }
+
+  .pasta-pedidos button.secundario:hover{ background: #b9a8d8; }
+
+  .pasta-pedidos-aviso{
+    margin-top: 10px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  .pasta-pedidos-retomar{
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--green-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 12.5px;
+    color: var(--purple-deep);
+  }
+
+  .pasta-pedidos-retomar button{
+    font-size: 12.5px;
+    padding: 7px 12px;
+    flex-shrink: 0;
+  }
+
+  #pastaPedidosLista{
+    list-style: none;
+    margin: 12px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+
+  #pastaPedidosLista li{
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    color: var(--ink);
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 7px 10px;
+  }
+
+  #pastaPedidosLista li.linha-zebra{
+    background: var(--bg);
+  }
+
+  #pastaPedidosLista li.pasta-pedidos-vazio{
+    font-family: 'Inter', sans-serif;
+    color: var(--muted);
+    text-align: center;
+    padding: 14px 10px;
+  }
+
+  /* Separador visual entre o grupo de PDFs e o de e-mails (.eml/.msg) na
+     lista de "Importar de uma pasta" — não é um item selecionável, só um
+     rótulo de seção. */
+  #pastaPedidosLista li.pasta-pedidos-grupo{
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    padding: 2px 2px 6px;
+  }
+
+  #pastaPedidosLista li.pasta-pedidos-grupo:not(:first-child){
+    margin-top: 6px;
+  }
+
+  .pasta-pedidos-linha-principal{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .pasta-pedidos-info{
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    color: var(--muted);
+    padding-left: 25px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* .eml/.msg: resumo do pedido em destaque na primeira linha — ver
+     renderizarItemPasta. PDFs não usam essa classe e mantêm o padrão
+     acima (nome do arquivo primeiro, info discreta depois). */
+  #pastaPedidosLista li.pasta-pedidos-detalhado .pasta-pedidos-info{
+    overflow: visible;
+    white-space: normal;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .pasta-pedidos-info .info-grid{
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    column-gap: 10px;
+    row-gap: 4px;
+    align-items: baseline;
+  }
+
+  .pasta-pedidos-info .info-rotulo{
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+    text-align: right;
+  }
+
+  .pasta-pedidos-info .info-valor{
+    font-family: 'Inter', sans-serif;
+    font-size: 11.5px;
+    color: var(--ink);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pasta-pedidos-info .info-valor-destaque{
+    font-weight: 600;
+    color: var(--purple);
+    font-size: 12.5px;
+  }
+
+  .pasta-pedidos-item{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+    cursor: pointer;
+  }
+
+  /* margin:0 é necessário — o estilo padrão do navegador pra checkbox
+     costuma ter uma margem própria, o que desalinhava o início do nome
+     do arquivo em relação ao recuo fixo (padding-left) usado nas linhas
+     de Pedido/CNPJ/Razão/Emissão/Total abaixo. */
+  .pasta-pedidos-item input{ width: 15px; height: 15px; margin: 0; cursor: pointer; flex-shrink: 0; }
+
+  .pasta-pedidos-item .fname{
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pasta-pedidos-item .fsize{ color: var(--muted); flex-shrink: 0; }
+
+  .excluir-arquivo-pasta{
+    width: 22px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #fde8ef;
+    color: #b6335f;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid rgba(182,51,95,0.12);
+    flex-shrink: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+
+  .excluir-arquivo-pasta:hover{ background: #fbd2e0; }
+
+  .badge{
+    flex-shrink: 0;
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .badge-novo{ background: var(--green-soft); color: var(--purple-deep); }
+  .badge-importado{ background: #eee; color: var(--muted); }
+
+  .pasta-pedidos-toolbar{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+
+  .pasta-pedidos-links{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pasta-pedidos-toolbar .separador{ color: var(--muted); font-size: 12px; }
+
+  .link-acao{
+    background: none;
+    border: none;
+    box-shadow: none;
+    color: var(--purple);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+    padding: 0;
+    font-family: 'Inter', sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: normal;
+    transform: none;
+  }
+
+  .link-acao:hover{
+    background: none;
+    color: var(--purple-deep);
+    transform: none;
+    box-shadow: none;
+  }
+
+  .link-perigo{ color: #b6335f; }
+  .link-perigo:hover{ color: #8f2049; }
+
+  .pasta-pedidos-acoes{ margin-top: 12px; }
+
+  .pasta-pedidos-acoes button{
+    width: 100%;
+    justify-content: center;
+    font-size: 13.5px;
+    padding: 11px 18px;
+  }
+
+  .actions{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 26px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+
+  .count{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  .count strong{ color: var(--purple-deep); }
+
+  .divisor-ou{
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 18px 0;
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .divisor-ou::before,
+  .divisor-ou::after{
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+
+  button{
+    background: var(--purple);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 13px 24px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 14.5px;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: background .15s ease, transform .15s ease, box-shadow .15s ease;
+    box-shadow: 0 8px 20px -8px rgba(72,14,101,0.55);
+  }
+
+  button:hover{
+    background: var(--purple-deep);
+    transform: translateY(-1px);
+    box-shadow: 0 12px 24px -8px rgba(72,14,101,0.6);
+  }
+
+  button:active{ transform: translateY(0); }
+
+  button:disabled{
+    background: #cabce0;
+    box-shadow: none;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  button svg{ transition: transform .15s ease; }
+  button:hover svg{ transform: translateX(2px); }
+
+  .loader-overlay{
+    position: fixed;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,255,255,0.9);
+    z-index: 11;
+    padding: 20px;
+    text-align: center;
+  }
+
+  .loader-overlay.active{
+    display: flex;
+  }
+
+  .loader-box{
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 24px 28px;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 20px 50px rgba(72,14,101,0.12);
+  }
+
+  .loader-ring{
+    width: 48px;
+    height: 48px;
+    border: 5px solid rgba(72,14,101,0.12);
+    border-top-color: var(--purple);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin{
+    to{ transform: rotate(360deg); }
+  }
+
+  .loader-text{
+    font-size: 14px;
+    color: var(--purple-deep);
+    font-weight: 600;
+  }
+
+  .footnote{
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    font-size: 12.5px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .versao-app{
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--muted);
+    opacity: 0.7;
+    text-align: right;
+  }
+
+  .alerta-cadastro{
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: var(--red-soft);
+    color: var(--red);
+    border: 1px solid rgba(182,51,95,0.2);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 22px;
+  }
+
+  .alerta-cadastro svg{ flex-shrink: 0; margin-top: 2px; }
+
+  .mensagem{
+    margin-top: 16px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 13.5px;
+  }
+
+  .mensagem.ok{
+    background: var(--green-soft);
+    color: var(--purple-deep);
+  }
+
+  .mensagem.erro{
+    background: var(--red-soft);
+    color: var(--red);
+    white-space: pre-wrap;
+  }
+
+  .alerta-cadastro a{
+    color: var(--red);
+    font-weight: 600;
+  }
+
+  @media (max-width: 480px){
+    .card{ padding: 28px 22px; }
+    h1{ font-size: 25px; }
+    .actions{ flex-direction: column-reverse; align-items: stretch; }
+    /* Reserva espaço à direita pro botão flutuante "Atualizar tudo"
+       (fixo, vem de _header.html) nunca cobrir "Gerar arquivos". */
+    .actions #submitBtn{ margin-right: 60px; }
+    button{ justify-content: center; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation: none !important; transition: none !important; }
+  }
+
+  .modal-overlay{
+    position: fixed;
+    inset: 0;
+    background: rgba(32,26,44,0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    padding: 20px;
+  }
+
+  .modal-overlay:not([hidden]){ display: flex; }
+
+  .modal-box{
+    background: var(--card);
+    border-radius: 16px;
+    max-width: 460px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 26px 28px;
+    box-shadow: 0 30px 60px -20px rgba(51,9,74,0.35);
+  }
+
+  .modal-box h2{
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 19px;
+    margin: 0 0 4px;
+    color: var(--purple-deep);
+  }
+
+  .modal-box .subtitle{ margin: 0 0 20px; }
+
+  .campo-modal{
+    margin-bottom: 16px;
+  }
+
+  .campo-modal label{
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  .campo-modal select,
+  .campo-modal input[type="text"]{
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    font-family: 'Inter', sans-serif;
+    font-size: 13.5px;
+    background: #fbfaff;
+    color: var(--ink);
+  }
+
+  .campo-check{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .campo-check input{ width: 16px; height: 16px; cursor: pointer; }
+
+  .pedidos-individuais{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .pedidos-individuais[hidden]{
+    display: none;
+  }
+
+  .pedido-linha{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .pedido-linha .pedido-numero{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    color: var(--purple-deep);
+    white-space: nowrap;
+    min-width: 110px;
+  }
+
+  .pedido-linha select{ flex: 1; }
+
+  .modal-box .acoes{
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 22px;
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .modal-box button.secundario{
+    background: #cabce0;
+    color: var(--purple-deep);
+    box-shadow: none;
+  }
+
+  .modal-box button.secundario:hover{ background: #b9a8d8; }
+</style>
+</head>
+{% from "_formatadores.html" import tempo_desde %}
+<body data-cadastro-desatualizado="{{ 'true' if info_cadastro.desatualizado else 'false' }}">
+  <div class="page">
+  {% include "_header.html" %}
+  <div class="card">
+    <span class="eyebrow"><span class="dot"></span>.msg / .eml / .pdf &rarr; .xlsx</span>
+
+    <h1>Exportador de pedidos</h1>
+    <p class="subtitle">Envie os arquivos de pedido em .msg, .eml ou .pdf e receba uma planilha organizada para cada um &mdash; pronta para conferência e lançamento.</p>
+
+    {% if info_cadastro.desatualizado %}
+    <div class="alerta-cadastro">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" stroke="#b6335f" stroke-width="1.4"/><path d="M8 4.5v4.5M8 11.5h.01" stroke="#b6335f" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <span>
+        {% if info_cadastro.ultima_importacao %}
+          Cadastro de produtos desatualizado (última importação {{ tempo_desde(info_cadastro.horas_desde) }}).
+        {% else %}
+          Cadastro de produtos ainda não foi importado.
+        {% endif %}
+        A geração de pedidos está bloqueada até você <a href="/atualizacoes">atualizar o cadastro</a>, para garantir a checagem correta de estoque.
+      </span>
+    </div>
+    {% endif %}
+
+    <div class="motif">
+      <svg width="26" height="20" viewBox="0 0 26 20" fill="none">
+        <rect x="1" y="1" width="24" height="18" rx="3" stroke="#480e65" stroke-width="1.6"/>
+        <path d="M2 3L13 12L24 3" stroke="#480e65" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      <span class="motif-track"></span>
+      <svg width="22" height="20" viewBox="0 0 22 20" fill="none">
+        <rect x="1" y="1" width="20" height="18" rx="2" stroke="#00c65e" stroke-width="1.6"/>
+        <line x1="1" y1="7" x2="21" y2="7" stroke="#00c65e" stroke-width="1.4"/>
+        <line x1="1" y1="13" x2="21" y2="13" stroke="#00c65e" stroke-width="1.4"/>
+        <line x1="8" y1="1" x2="8" y2="19" stroke="#00c65e" stroke-width="1.4"/>
+        <line x1="15" y1="1" x2="15" y2="19" stroke="#00c65e" stroke-width="1.4"/>
+      </svg>
+      <span class="motif-label">conversão automática</span>
+    </div>
+
+    <form id="exportForm" action="/processar" method="post" enctype="multipart/form-data">
+      <div class="pasta-pedidos" id="pastaPedidosBox">
+        <div class="pasta-pedidos-header">
+          <div class="pasta-pedidos-header-topo">
+            <span class="pasta-pedidos-titulo">📁 Importar de uma pasta</span>
+            <button type="button" class="secundario" id="btnEscolherPasta">Escolher pasta...</button>
+          </div>
+          <div class="pasta-pedidos-filtros">
+            <input type="text" id="filtroPastaCnpj" placeholder="Filtrar por CNPJ">
+            <input type="text" id="filtroPastaNumeroPedido" placeholder="Filtrar por número do pedido">
+            <input type="date" id="filtroPastaDataEmissao" aria-label="Filtrar por data de emissão">
+          </div>
+        </div>
+        <div class="pasta-pedidos-aviso" id="pastaPedidosNaoSuportado" hidden>
+          Esse recurso só funciona no Chrome ou Edge. Use a opção de arrastar/selecionar arquivos abaixo.
+        </div>
+        <div class="pasta-pedidos-retomar" id="pastaPedidosRetomar" hidden>
+          <span>Pasta escolhida anteriormente — confirme o acesso para continuar.</span>
+          <button type="button" class="secundario" id="btnRetomarPasta">Continuar com essa pasta</button>
+        </div>
+        <ul id="pastaPedidosLista" hidden></ul>
+        <div class="pasta-pedidos-toolbar" id="pastaPedidosToolbar" hidden>
+          <div class="pasta-pedidos-links">
+            <button type="button" class="link-acao" id="btnMarcarTodos">Marcar todos</button>
+            <span class="separador">&middot;</span>
+            <button type="button" class="link-acao" id="btnDesmarcarTodos">Desmarcar todos</button>
+          </div>
+          <button type="button" class="link-acao link-perigo" id="btnExcluirSelecionados">Excluir selecionados</button>
+        </div>
+        <div class="pasta-pedidos-acoes" id="pastaPedidosAcoes" hidden>
+          <button type="button" id="btnUsarSelecionados">Usar arquivos selecionados</button>
+        </div>
+      </div>
+
+      <div class="divisor-ou"><span>ou</span></div>
+
+      <div class="dropzone" id="dropzone">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
+          <path d="M12 3v12m0-12l-4 4m4-4l4 4" stroke="#480e65" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3" stroke="#480e65" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div class="dropzone-title">Arraste os arquivos .msg, .eml ou .pdf aqui</div>
+        <div class="dropzone-hint">ou <strong>clique para selecionar</strong> &middot; vários arquivos geram um .zip</div>
+        <input type="file" name="arquivos" id="fileInput" multiple accept=".msg,.eml,.pdf">
+      </div>
+
+      <ul id="filelist"></ul>
+
+      <div class="actions">
+        <span class="count" id="countLabel">Nenhum arquivo selecionado</span>
+        <button type="submit" id="submitBtn" disabled>
+          Gerar arquivos
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 7h11m0 0L7 2m5 5L7 12" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </form>
+
+    <div class="mensagem" id="mensagemErro" hidden></div>
+
+    <div class="loader-overlay" id="loaderOverlay" aria-live="polite" aria-busy="true">
+      <div class="loader-box">
+        <div class="loader-ring"></div>
+        <div class="loader-text" id="loaderText">Processando arquivos, por favor aguarde...</div>
+      </div>
+    </div>
+
+    <div class="footnote">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6" stroke="#6c6478" stroke-width="1.2"/><path d="M7 4.5v3M7 9.5h.01" stroke="#6c6478" stroke-width="1.2" stroke-linecap="round"/></svg>
+      Apenas arquivos .msg, .eml ou .pdf são aceitos. Nada é armazenado além do tempo de processamento.
+    </div>
+    <div class="versao-app">v{{ versao }}</div>
+  </div>
+  </div>
+
+  <div class="modal-overlay" id="pastaPermissaoOverlay" hidden>
+    <div class="modal-box">
+      <h2>Acesso à pasta</h2>
+      <p class="subtitle">
+        Vamos pedir ao navegador acesso de leitura e escrita nessa pasta — necessário para listar os arquivos e,
+        se você quiser, excluí-los diretamente por aqui. Na sequência o navegador mostra a confirmação dele:
+        escolha <strong>"Permitir"</strong> lá para continuar.
+      </p>
+      <div class="acoes">
+        <button type="button" class="secundario" id="btnPastaPermissaoCancelar">Cancelar</button>
+        <button type="button" id="btnPastaPermissaoContinuar">Entendi, continuar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalGerar" hidden>
+    <div class="modal-box">
+      <h2>Antes de gerar os arquivos</h2>
+      <p class="subtitle" id="modalSubtitulo">Selecione o vendedor e a condição de pagamento para este cliente.</p>
+
+      <div class="campo-modal">
+        <label for="selectVendedor">Vendedor</label>
+        <select id="selectVendedor">
+          <option value="">Selecione um vendedor...</option>
+        </select>
+        <button type="button" id="btnAbrirCadastroVendedor" style="margin-top:6px; background:none; border:none; color:var(--purple); text-decoration:underline; cursor:pointer; padding:0; font-size:13px; font-weight:600;">+ Cadastrar vendedor manualmente</button>
+
+        <div id="blocoCadastroVendedor" hidden style="margin-top:10px; padding:12px; border:1px solid var(--line); border-radius:8px;">
+          <div class="campo-modal">
+            <label for="inputCodigoVendedorManual">Código do vendedor</label>
+            <input type="text" id="inputCodigoVendedorManual" placeholder="ex.: 1025">
+          </div>
+          <div class="campo-modal">
+            <label for="inputNomeVendedorManual">Nome do vendedor (opcional)</label>
+            <input type="text" id="inputNomeVendedorManual" placeholder="ex.: João da Silva">
+          </div>
+          <div class="mensagem erro" id="mensagemCadastroVendedor" hidden></div>
+          <div class="acoes">
+            <button type="button" class="secundario" id="btnCancelarCadastroVendedor">Cancelar</button>
+            <button type="button" id="btnSalvarCadastroVendedor">Salvar vendedor</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="campo-modal">
+        <label class="campo-check">
+          <input type="checkbox" id="checkAplicarTodos" checked>
+          Aplicar a condição de pagamento para todos os pedidos?
+        </label>
+      </div>
+
+      <div class="campo-modal" id="blocoCondicaoUnica">
+        <label for="selectCondicaoPrincipal">Condição de Pagamento</label>
+        <select id="selectCondicaoPrincipal">
+          <option value="">Selecione uma condição...</option>
+        </select>
+      </div>
+
+      <div class="campo-modal pedidos-individuais" id="blocoCondicoesPorPedido" hidden></div>
+
+      <div class="campo-modal">
+        <label class="campo-check">
+          <input type="checkbox" id="checkManterDivergencia">
+          Manter no pedido os itens com divergência de preço? (ficam marcados em amarelo no Pedido e na Crítica)
+        </label>
+      </div>
+
+      <div class="campo-modal">
+        <label class="campo-check">
+          <input type="checkbox" id="checkJuntarPedidos">
+          Juntar todos os pedidos em um único arquivo de Pedido? (a Crítica continua sendo gerada uma por pedido)
+        </label>
+      </div>
+
+      <div class="mensagem erro" id="modalMensagemErro" hidden></div>
+
+      <div class="acoes">
+        <button type="button" class="secundario" id="btnModalCancelar">Cancelar</button>
+        <button type="button" id="btnModalConfirmar" disabled>
+          Gerar arquivos
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 7h11m0 0L7 2m5 5L7 12" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const dropzone = document.getElementById('dropzone');
+  const fileInput = document.getElementById('fileInput');
+  const fileList = document.getElementById('filelist');
+  const countLabel = document.getElementById('countLabel');
+  const submitBtn = document.getElementById('submitBtn');
+  const cadastroDesatualizado = document.body.dataset.cadastroDesatualizado === 'true';
+  let selectedFiles = new DataTransfer();
+
+  function formatSize(bytes){
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+    return (bytes/(1024*1024)).toFixed(1) + ' MB';
+  }
+
+  function updateFileInput(){
+    fileInput.files = selectedFiles.files;
+  }
+
+  function renderFiles(files){
+    fileList.innerHTML = '';
+    const arr = Array.from(files);
+    arr.forEach((f, index) => {
+      const li = document.createElement('li');
+      li.innerHTML = `
+        <span class="fname">${f.name}</span>
+        <span class="fsize">${formatSize(f.size)}</span>
+        <button type="button" class="remove-file" data-index="${index}" aria-label="Remover ${f.name}">×</button>
+      `;
+      fileList.appendChild(li);
+    });
+    if (arr.length === 0){
+      countLabel.textContent = 'Nenhum arquivo selecionado';
+      submitBtn.disabled = true;
+    } else {
+      countLabel.innerHTML = `<strong>${arr.length}</strong> arquivo${arr.length > 1 ? 's' : ''} pronto${arr.length > 1 ? 's' : ''}`;
+      submitBtn.disabled = cadastroDesatualizado;
+    }
+  }
+
+  function syncFiles(files){
+    selectedFiles = new DataTransfer();
+    Array.from(files).forEach(file => selectedFiles.items.add(file));
+    updateFileInput();
+    renderFiles(selectedFiles.files);
+  }
+
+  function resetState(){
+    selectedFiles = new DataTransfer();
+    updateFileInput();
+    renderFiles([]);
+    fileInput.value = '';
+    submitBtn.disabled = true;
+    esconderMensagem();
+  }
+
+  function getFileNameFromContentDisposition(header){
+    if (!header) return null;
+    const match = header.match(/filename\*=UTF-8''([^;]+)|filename="?([^";]+)"?/i);
+    return match ? decodeURIComponent(match[1] || match[2]) : null;
+  }
+
+  function downloadBlob(blob, filename){
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    URL.revokeObjectURL(link.href);
+    link.remove();
+  }
+
+  const exportForm = document.getElementById('exportForm');
+  const loaderOverlay = document.getElementById('loaderOverlay');
+
+  fileInput.addEventListener('change', () => syncFiles(fileInput.files));
+
+  ['dragenter','dragover'].forEach(evt =>
+    dropzone.addEventListener(evt, e => {
+      e.preventDefault();
+      dropzone.classList.add('dragover');
+    })
+  );
+
+  ['dragleave','drop'].forEach(evt =>
+    dropzone.addEventListener(evt, e => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+    })
+  );
+
+  dropzone.addEventListener('drop', e => {
+    const dt = e.dataTransfer;
+    if (dt && dt.files && dt.files.length){
+      syncFiles(dt.files);
+    }
+  });
+
+  fileList.addEventListener('click', e => {
+    const button = e.target.closest('.remove-file');
+    if (!button) return;
+
+    const index = Number(button.dataset.index);
+    if (Number.isNaN(index)) return;
+
+    const remaining = Array.from(selectedFiles.files).filter((_, i) => i !== index);
+    syncFiles(remaining);
+  });
+
+  // ---- Pasta de pedidos (File System Access API — Chrome/Edge) ----
+  const btnEscolherPasta = document.getElementById('btnEscolherPasta');
+  const pastaPedidosNaoSuportado = document.getElementById('pastaPedidosNaoSuportado');
+  const pastaPedidosLista = document.getElementById('pastaPedidosLista');
+  const pastaPedidosAcoes = document.getElementById('pastaPedidosAcoes');
+  const pastaPedidosToolbar = document.getElementById('pastaPedidosToolbar');
+  const btnUsarSelecionados = document.getElementById('btnUsarSelecionados');
+  const btnMarcarTodos = document.getElementById('btnMarcarTodos');
+  const btnDesmarcarTodos = document.getElementById('btnDesmarcarTodos');
+  const btnExcluirSelecionados = document.getElementById('btnExcluirSelecionados');
+  const pastaPedidosRetomar = document.getElementById('pastaPedidosRetomar');
+  const btnRetomarPasta = document.getElementById('btnRetomarPasta');
+  const pastaPermissaoOverlay = document.getElementById('pastaPermissaoOverlay');
+  const btnPastaPermissaoCancelar = document.getElementById('btnPastaPermissaoCancelar');
+  const btnPastaPermissaoContinuar = document.getElementById('btnPastaPermissaoContinuar');
+  const CHAVE_HISTORICO_PASTA = 'exportaPedido.arquivosJaImportados';
+  const CHAVE_PERMISSAO_PASTA_JA_EXPLICADA = 'exportaPedido.permissaoPastaJaExplicada';
+  const INTERVALO_ATUALIZACAO_PASTA_MS = 5000;
+  let arquivosDaPasta = [];
+  let dirHandleAtual = null;
+  let intervaloPastaPedidos = null;
+
+  if (!('showDirectoryPicker' in window)){
+    pastaPedidosNaoSuportado.hidden = false;
+    btnEscolherPasta.disabled = true;
+  }
+
+  // Explica, com um modal nosso, por que o navegador vai pedir permissão
+  // de leitura/escrita antes do diálogo NATIVO dele aparecer (esse aqui
+  // sim dá pra customizar — o diálogo do navegador em si, não dá, por
+  // segurança). Mostra só uma vez por sessão (sessionStorage) pra não
+  // incomodar quem já escolheu a pasta antes e está só atualizando.
+  function confirmarAcessoPasta(){
+    if (sessionStorage.getItem(CHAVE_PERMISSAO_PASTA_JA_EXPLICADA) === '1'){
+      return Promise.resolve(true);
+    }
+
+    return new Promise((resolve) => {
+      pastaPermissaoOverlay.hidden = false;
+
+      function finalizar(resultado){
+        pastaPermissaoOverlay.hidden = true;
+        btnPastaPermissaoContinuar.removeEventListener('click', onContinuar);
+        btnPastaPermissaoCancelar.removeEventListener('click', onCancelar);
+        pastaPermissaoOverlay.removeEventListener('click', onOverlayClick);
+        if (resultado){
+          try { sessionStorage.setItem(CHAVE_PERMISSAO_PASTA_JA_EXPLICADA, '1'); } catch (erro) { /* ignora */ }
+        }
+        resolve(resultado);
+      }
+      function onContinuar(){ finalizar(true); }
+      function onCancelar(){ finalizar(false); }
+      function onOverlayClick(evento){
+        if (evento.target === pastaPermissaoOverlay) finalizar(false);
+      }
+
+      btnPastaPermissaoContinuar.addEventListener('click', onContinuar);
+      btnPastaPermissaoCancelar.addEventListener('click', onCancelar);
+      pastaPermissaoOverlay.addEventListener('click', onOverlayClick);
+    });
+  }
+
+  function lerHistoricoPasta(){
+    try {
+      return JSON.parse(localStorage.getItem(CHAVE_HISTORICO_PASTA) || '{}');
+    } catch (erro) {
+      return {};
+    }
+  }
+
+  function marcarComoImportados(files){
+    try {
+      const historico = lerHistoricoPasta();
+      const agora = new Date().toISOString();
+      Array.from(files).forEach(file => {
+        historico[chaveArquivo(file)] = agora;
+      });
+      localStorage.setItem(CHAVE_HISTORICO_PASTA, JSON.stringify(historico));
+    } catch (erro) {
+      // localStorage indisponível (ex.: navegação privada) — o status
+      // "já importado" fica indisponível, sem quebrar o resto do fluxo.
+    }
+  }
+
+  function chaveArquivo(file){
+    return `${file.name}|${file.size}|${file.lastModified}`;
+  }
+
+  // Cache de número do pedido / CNPJ / razão social por arquivo
+  // (chaveArquivo), pra não reidentificar (reenviar o conteúdo pro
+  // servidor e reparsear) um arquivo cujo conteúdo não mudou. Persistido
+  // em localStorage (não só em memória) pelo mesmo motivo do histórico de
+  // "já importado": cada navegação é um carregamento novo da página, e
+  // sem persistir, voltar pra essa tela reidentificava TODOS os arquivos
+  // de novo, gerando a demora.
+  // "v3": inclui valorTotalPedido (v2 trouxe dataEmissao) — trocar a
+  // chave a cada campo novo força reidentificar uma vez os arquivos já
+  // cacheados antes da mudança, em vez de deixá-los pra sempre sem o
+  // campo novo.
+  const CHAVE_CACHE_IDENTIFICACAO_PASTA = 'exportaPedido.infoPedidoPorArquivo.v3';
+
+  function lerCacheIdentificacaoPasta(){
+    try {
+      return JSON.parse(localStorage.getItem(CHAVE_CACHE_IDENTIFICACAO_PASTA) || '{}');
+    } catch (erro) {
+      return {};
+    }
+  }
+
+  function salvarCacheIdentificacaoPasta(){
+    try {
+      localStorage.setItem(CHAVE_CACHE_IDENTIFICACAO_PASTA, JSON.stringify(infoPedidoPorArquivo));
+    } catch (erro) {
+      // localStorage indisponível (ex.: navegação privada) — o cache só
+      // não sobrevive entre navegações, sem quebrar o resto do fluxo.
+    }
+  }
+
+  const infoPedidoPorArquivo = lerCacheIdentificacaoPasta();
+  // Um "carregando: true" salvo é lixo de uma aba fechada no meio de uma
+  // identificação — sem isso, esse arquivo pareceria "já cacheado" (a
+  // chave existe) e nunca seria tentado de novo.
+  for (const chave of Object.keys(infoPedidoPorArquivo)){
+    if (infoPedidoPorArquivo[chave] && infoPedidoPorArquivo[chave].carregando){
+      delete infoPedidoPorArquivo[chave];
+    }
+  }
+
+  // Acima desse tanto de pedidos num arquivo só (PDF multi-pedido, ex.:
+  // um lote de 20+ filiais), listar cada número/CNPJ/data individualmente
+  // fica grande demais pra ler de relance — mostra só um resumo.
+  const LIMITE_PEDIDOS_DETALHADOS = 10;
+
+  function formatarInfoPedido(file){
+    const info = infoPedidoPorArquivo[chaveArquivo(file)];
+    if (!info || info.carregando) return 'Identificando pedido...';
+    if (info.erro) return `Não identificado (${info.erro})`;
+    if (!info.pedidos || info.pedidos.length === 0) return 'Nenhum pedido encontrado no arquivo.';
+
+    const razoesUnicas = [...new Set(info.pedidos.map(p => p.razaoSocial).filter(Boolean))];
+    const valorTotal = info.pedidos.reduce((soma, p) => soma + (p.valorTotalPedido || 0), 0);
+    const valorTexto = valorTotal > 0
+      ? `Total ${valorTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}`
+      : '';
+
+    if (info.pedidos.length > LIMITE_PEDIDOS_DETALHADOS){
+      const razaoResumoTexto = razoesUnicas.length === 0
+        ? ''
+        : (razoesUnicas.length === 1 ? '1 razão social' : `${razoesUnicas.length} razões sociais`);
+
+      return [`${info.pedidos.length} pedidos`, razaoResumoTexto, valorTexto].filter(Boolean).join(' · ');
+    }
+
+    const numeros = info.pedidos.map(p => p.numeroPedido).join(', ');
+    const cnpjsUnicos = [...new Set(info.pedidos.map(p => p.cnpj).filter(Boolean))];
+
+    const cnpjTexto = cnpjsUnicos.length <= 1 ? (cnpjsUnicos[0] || '') : `${cnpjsUnicos.length} clientes`;
+    const razaoTexto = razoesUnicas.length === 1
+      ? razoesUnicas[0]
+      : (razoesUnicas.length > 1 ? `${razoesUnicas.length} razões sociais` : '');
+
+    const datasUnicas = [...new Set(info.pedidos.map(p => p.dataEmissao).filter(Boolean))];
+    const dataTexto = datasUnicas.length === 1
+      ? `Emissão ${datasUnicas[0]}`
+      : (datasUnicas.length > 1 ? `${datasUnicas.length} datas de emissão` : '');
+
+    return [`Pedido ${numeros}`, cnpjTexto, razaoTexto, dataTexto, valorTexto].filter(Boolean).join(' · ');
+  }
+
+  // Mesma lógica de formatarInfoPedido, mas com o número do pedido como
+  // título e os demais dados num grid rotulado (colunas alinhadas pelo
+  // próprio CSS Grid, não por largura fixa) — usado só no layout
+  // detalhado (.eml/.msg) de renderizarItemPasta.
+  function formatarInfoPedidoHtml(file){
+    const info = infoPedidoPorArquivo[chaveArquivo(file)];
+    if (!info || info.carregando) return 'Identificando pedido...';
+    if (info.erro) return `Não identificado (${info.erro})`;
+    if (!info.pedidos || info.pedidos.length === 0) return 'Nenhum pedido encontrado no arquivo.';
+
+    const razoesUnicas = [...new Set(info.pedidos.map(p => p.razaoSocial).filter(Boolean))];
+    const valorTotal = info.pedidos.reduce((soma, p) => soma + (p.valorTotalPedido || 0), 0);
+    const valorTexto = valorTotal > 0
+      ? valorTotal.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+      : '';
+
+    let pares;
+    if (info.pedidos.length > LIMITE_PEDIDOS_DETALHADOS){
+      const razaoResumoTexto = razoesUnicas.length === 0
+        ? ''
+        : (razoesUnicas.length === 1 ? '1 razão social' : `${razoesUnicas.length} razões sociais`);
+      pares = [
+        { rotulo: 'Pedidos', texto: `${info.pedidos.length}` },
+        { rotulo: 'Razão', texto: razaoResumoTexto },
+        { rotulo: 'Total', texto: valorTexto },
+      ];
+    } else {
+      const numeros = info.pedidos.map(p => p.numeroPedido).join(', ');
+      const cnpjsUnicos = [...new Set(info.pedidos.map(p => p.cnpj).filter(Boolean))];
+      const cnpjTexto = cnpjsUnicos.length <= 1 ? (cnpjsUnicos[0] || '') : `${cnpjsUnicos.length} clientes`;
+      const razaoTexto = razoesUnicas.length === 1
+        ? razoesUnicas[0]
+        : (razoesUnicas.length > 1 ? `${razoesUnicas.length} razões sociais` : '');
+      const datasUnicas = [...new Set(info.pedidos.map(p => p.dataEmissao).filter(Boolean))];
+      const dataTexto = datasUnicas.length === 1
+        ? datasUnicas[0]
+        : (datasUnicas.length > 1 ? `${datasUnicas.length} datas de emissão` : '');
+
+      pares = [
+        { rotulo: 'Pedido', texto: numeros },
+        { rotulo: 'CNPJ', texto: cnpjTexto },
+        { rotulo: 'Razão', texto: razaoTexto },
+        { rotulo: 'Emissão', texto: dataTexto },
+        { rotulo: 'Total', texto: valorTexto },
+      ];
+    }
+
+    const gradeHtml = pares
+      .filter(par => par.texto)
+      .map(par => {
+        const classeValor = par.rotulo.startsWith('Pedido') ? 'info-valor info-valor-destaque' : 'info-valor';
+        return `<span class="info-rotulo">${par.rotulo}:</span><span class="${classeValor}">${par.texto}</span>`;
+      })
+      .join('');
+
+    return `<div class="info-grid">${gradeHtml}</div>`;
+  }
+
+  async function identificarPedidosNaoCacheados(){
+    const pendentes = arquivosDaPasta.filter(item => !(chaveArquivo(item.file) in infoPedidoPorArquivo));
+    if (pendentes.length === 0) return;
+
+    pendentes.forEach(item => { infoPedidoPorArquivo[chaveArquivo(item.file)] = { carregando: true }; });
+    renderizarListaPasta(estadosMarcadosAtuais());
+
+    const formData = new FormData();
+    pendentes.forEach(item => formData.append('arquivos', item.file));
+
+    try {
+      const resposta = await fetch('/api/pasta-pedidos/identificar', { method: 'POST', body: formData });
+      const dados = await resposta.json();
+
+      pendentes.forEach(item => {
+        const info = dados.arquivos && dados.arquivos[item.file.name];
+        infoPedidoPorArquivo[chaveArquivo(item.file)] = info
+          ? { carregando: false, erro: info.ok ? null : info.erro, pedidos: info.ok ? info.pedidos : [] }
+          : { carregando: false, erro: 'sem resposta do servidor', pedidos: [] };
+      });
+    } catch (erro) {
+      pendentes.forEach(item => {
+        infoPedidoPorArquivo[chaveArquivo(item.file)] = { carregando: false, erro: erro.message, pedidos: [] };
+      });
+    }
+
+    salvarCacheIdentificacaoPasta();
+    renderizarListaPasta(estadosMarcadosAtuais());
+  }
+
+  function estadosMarcadosAtuais(){
+    const estados = {};
+    pastaPedidosLista.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+      const item = arquivosDaPasta[Number(checkbox.dataset.index)];
+      if (item) estados[chaveArquivo(item.file)] = checkbox.checked;
+    });
+    return estados;
+  }
+
+  // Ordena por CNPJ, depois Número do Pedido, depois Razão Social —
+  // nessa ordem de prioridade. Usa o primeiro pedido identificado do
+  // arquivo (um PDF pode trazer vários); arquivos ainda não identificados
+  // (ou com erro) não têm como entrar nessa ordem ainda, então ficam
+  // agrupados no final, pela data de modificação (como era antes).
+  function chaveOrdenacaoArquivo(file){
+    const info = infoPedidoPorArquivo[chaveArquivo(file)];
+    if (!info || info.carregando || info.erro || !info.pedidos || info.pedidos.length === 0){
+      return null;
+    }
+    const pedido = info.pedidos[0];
+    return {
+      cnpj: pedido.cnpj || '',
+      numeroPedido: pedido.numeroPedido || '',
+      razaoSocial: pedido.razaoSocial || '',
+    };
+  }
+
+  function compararArquivosPasta(a, b){
+    const chaveA = chaveOrdenacaoArquivo(a.file);
+    const chaveB = chaveOrdenacaoArquivo(b.file);
+
+    if (!chaveA && !chaveB) return b.file.lastModified - a.file.lastModified;
+    if (!chaveA) return 1;
+    if (!chaveB) return -1;
+
+    if (chaveA.cnpj !== chaveB.cnpj) return chaveA.cnpj.localeCompare(chaveB.cnpj);
+
+    const numeroA = Number(chaveA.numeroPedido);
+    const numeroB = Number(chaveB.numeroPedido);
+    if (!Number.isNaN(numeroA) && !Number.isNaN(numeroB) && numeroA !== numeroB){
+      return numeroA - numeroB;
+    }
+    if (chaveA.numeroPedido !== chaveB.numeroPedido) return chaveA.numeroPedido.localeCompare(chaveB.numeroPedido);
+
+    return chaveA.razaoSocial.localeCompare(chaveB.razaoSocial);
+  }
+
+  // Filtra a lista exibida por CNPJ / número do pedido / data de emissão
+  // (campos da .pasta-pedidos-header) — compara contra a info já
+  // identificada do arquivo (infoPedidoPorArquivo), não contra o arquivo
+  // em si. Um arquivo passa se PELO MENOS UM dos pedidos que ele contém
+  // (um PDF pode ter vários) bate com TODOS os filtros preenchidos.
+  function normalizarTextoFiltroPasta(valor){
+    return String(valor || '').toLowerCase().trim();
+  }
+
+  // O campo de data é um <input type="date"> (calendário nativo) — o
+  // valor dele vem sempre em ISO "AAAA-MM-DD", mas a data de emissão
+  // identificada no pedido vem como texto "DD/MM/AAAA" (extraída do
+  // e-mail/PDF, ver pedido_parser.py). Converte pra comparar igual —
+  // nessa direção, não dá mais pra fazer busca parcial (o calendário
+  // sempre escolhe um dia exato), então a comparação é de igualdade.
+  function converterDataIsoParaBr(valorIso){
+    if (!valorIso) return '';
+    const [ano, mes, dia] = valorIso.split('-');
+    return `${dia}/${mes}/${ano}`;
+  }
+
+  function arquivoPassaFiltrosPasta(file){
+    const filtroCnpj = normalizarTextoFiltroPasta(document.getElementById('filtroPastaCnpj').value);
+    const filtroNumero = normalizarTextoFiltroPasta(document.getElementById('filtroPastaNumeroPedido').value);
+    const filtroData = converterDataIsoParaBr(document.getElementById('filtroPastaDataEmissao').value);
+
+    if (!filtroCnpj && !filtroNumero && !filtroData) return true;
+
+    const info = infoPedidoPorArquivo[chaveArquivo(file)];
+    if (!info || info.carregando || info.erro || !info.pedidos || info.pedidos.length === 0) return false;
+
+    return info.pedidos.some(pedido => {
+      const cnpjOk = !filtroCnpj || normalizarTextoFiltroPasta(pedido.cnpj).includes(filtroCnpj);
+      const numeroOk = !filtroNumero || normalizarTextoFiltroPasta(pedido.numeroPedido).includes(filtroNumero);
+      const dataOk = !filtroData || pedido.dataEmissao === filtroData;
+      return cnpjOk && numeroOk && dataOk;
+    });
+  }
+
+  function ehArquivoPdf(file){
+    return file.name.toLowerCase().endsWith('.pdf');
+  }
+
+  function renderizarItemPasta(item, index, estadosAnteriores, ordem){
+    const chave = chaveArquivo(item.file);
+    // Começam todos desmarcados — o usuário decide o que selecionar,
+    // mesmo pra arquivos "novos" (antes, "novo" vinha pré-marcado).
+    const marcado = chave in estadosAnteriores ? estadosAnteriores[chave] : false;
+    const li = document.createElement('li');
+    // Detalhamento em várias linhas rotuladas (Pedido/CNPJ/Razão/Emissão/
+    // Total) vale só pra .eml/.msg — PDFs mantêm o resumo de uma linha.
+    const detalhado = !ehArquivoPdf(item.file);
+    // Listagem zebrada: alterna o fundo pela posição DENTRO do grupo
+    // (ordem começa em 0 a cada grupo), e a primeira linha de cada grupo
+    // nunca é zebrada — fica sempre branca, igual ao cabeçalho, pra não
+    // parecer que o tom claro "vaza" do rótulo do grupo pra lista.
+    const classes = [];
+    if (detalhado) classes.push('pasta-pedidos-detalhado');
+    if (ordem % 2 === 1) classes.push('linha-zebra');
+    if (classes.length > 0) li.className = classes.join(' ');
+    const infoConteudo = detalhado ? formatarInfoPedidoHtml(item.file) : formatarInfoPedido(item.file);
+    const divInfo = `<div class="pasta-pedidos-info">${infoConteudo}</div>`;
+    const divPrincipal = `
+      <div class="pasta-pedidos-linha-principal">
+        <label class="pasta-pedidos-item">
+          <input type="checkbox" data-index="${index}" ${marcado ? 'checked' : ''}>
+          <span class="fname">${item.file.name}</span>
+          <span class="fsize">${formatSize(item.file.size)}</span>
+          <span class="badge ${item.jaImportado ? 'badge-importado' : 'badge-novo'}">${item.jaImportado ? 'já importado' : 'novo'}</span>
+        </label>
+        <button type="button" class="excluir-arquivo-pasta" data-index="${index}" aria-label="Excluir ${item.file.name}" title="Excluir arquivo">×</button>
+      </div>
+    `;
+    li.innerHTML = divPrincipal + divInfo;
+    return li;
+  }
+
+  function renderizarListaPasta(estadosAnteriores){
+    estadosAnteriores = estadosAnteriores || {};
+    arquivosDaPasta.sort(compararArquivosPasta);
+    pastaPedidosLista.innerHTML = '';
+    let visiveis = 0;
+
+    // Mantém o índice ORIGINAL de cada item (usado em todo o resto do
+    // código pra indexar de volta em arquivosDaPasta, ex.: checkboxes,
+    // botão de excluir, "selecionar todos") mesmo depois de separar em
+    // dois grupos — só agrupa visualmente, não reordena o array real.
+    const itensVisiveis = arquivosDaPasta
+      .map((item, index) => ({ item, index }))
+      .filter(({ item }) => arquivoPassaFiltrosPasta(item.file));
+
+    const grupos = [
+      { titulo: '📄 Arquivos PDF', itens: itensVisiveis.filter(({ item }) => ehArquivoPdf(item.file)) },
+      { titulo: '✉️ E-mails (.eml / .msg)', itens: itensVisiveis.filter(({ item }) => !ehArquivoPdf(item.file)) },
+    ];
+
+    grupos.forEach(grupo => {
+      if (grupo.itens.length === 0) return;
+
+      const liTitulo = document.createElement('li');
+      liTitulo.className = 'pasta-pedidos-grupo';
+      liTitulo.textContent = `${grupo.titulo} (${grupo.itens.length})`;
+      pastaPedidosLista.appendChild(liTitulo);
+
+      // Zebra reinicia a cada grupo — senão a primeira linha depois do
+      // cabeçalho podia sair tingida dependendo de quantos itens o grupo
+      // anterior teve, confundindo visualmente com o próprio cabeçalho.
+      grupo.itens.forEach(({ item, index }, ordemNoGrupo) => {
+        visiveis += 1;
+        pastaPedidosLista.appendChild(renderizarItemPasta(item, index, estadosAnteriores, ordemNoGrupo));
+      });
+    });
+
+    if (arquivosDaPasta.length > 0 && visiveis === 0){
+      pastaPedidosLista.innerHTML = '<li class="pasta-pedidos-vazio">Nenhum arquivo corresponde aos filtros.</li>';
+    }
+
+    pastaPedidosLista.hidden = arquivosDaPasta.length === 0;
+    pastaPedidosToolbar.hidden = visiveis === 0;
+    pastaPedidosAcoes.hidden = visiveis === 0;
+  }
+
+  async function listarArquivosDaPasta(dirHandle){
+    const historico = lerHistoricoPasta();
+    const arquivos = [];
+
+    for await (const [nome, handle] of dirHandle.entries()){
+      if (handle.kind !== 'file') continue;
+      const nomeLower = nome.toLowerCase();
+      if (!nomeLower.endsWith('.msg') && !nomeLower.endsWith('.eml') && !nomeLower.endsWith('.pdf')) continue;
+      const file = await handle.getFile();
+      arquivos.push({ file, jaImportado: Boolean(historico[chaveArquivo(file)]) });
+    }
+
+    arquivos.sort((a, b) => b.file.lastModified - a.file.lastModified);
+    return arquivos;
+  }
+
+  function pararAtualizacaoAutomaticaPasta(){
+    if (intervaloPastaPedidos){
+      clearInterval(intervaloPastaPedidos);
+      intervaloPastaPedidos = null;
+    }
+  }
+
+  function iniciarAtualizacaoAutomaticaPasta(){
+    pararAtualizacaoAutomaticaPasta();
+    intervaloPastaPedidos = setInterval(atualizarListaPasta, INTERVALO_ATUALIZACAO_PASTA_MS);
+  }
+
+  // Relê a pasta escolhida — chamada tanto pelo intervalo automático quanto
+  // ao voltar o foco pra aba. Preserva o que o usuário já marcou/desmarcou
+  // manualmente (por isso guarda os estados antes de re-listar); arquivos
+  // que ainda não apareciam na lista entram desmarcados por padrão.
+  async function atualizarListaPasta(){
+    if (!dirHandleAtual || document.hidden) return;
+
+    try {
+      const permissao = await dirHandleAtual.queryPermission({ mode: 'readwrite' });
+      if (permissao !== 'granted'){
+        pararAtualizacaoAutomaticaPasta();
+        return;
+      }
+
+      const estadosAnteriores = estadosMarcadosAtuais();
+      arquivosDaPasta = await listarArquivosDaPasta(dirHandleAtual);
+      renderizarListaPasta(estadosAnteriores);
+      identificarPedidosNaoCacheados();
+    } catch (erro) {
+      // A pasta pode ter sido movida/removida, ou a permissão revogada
+      // fora do navegador — para a atualização automática em silêncio em
+      // vez de insistir repetindo o mesmo erro a cada ciclo.
+      pararAtualizacaoAutomaticaPasta();
+    }
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && dirHandleAtual) atualizarListaPasta();
+  });
+
+  // Guarda a referência da pasta no IndexedDB (FileSystemDirectoryHandle é
+  // clonável, diferente de localStorage/sessionStorage que só guardam
+  // texto) — sem isso, trocar de página perde a pasta escolhida, porque
+  // cada navegação é um carregamento novo e `dirHandleAtual` é só uma
+  // variável em memória.
+  const INDEXED_DB_PASTA_NOME = 'exportaPedidoPastaPedidos';
+  const INDEXED_DB_PASTA_STORE = 'handles';
+  const INDEXED_DB_PASTA_CHAVE = 'pastaAtual';
+
+  function abrirIndexedDbPasta(){
+    return new Promise((resolve, reject) => {
+      const requisicao = indexedDB.open(INDEXED_DB_PASTA_NOME, 1);
+      requisicao.onupgradeneeded = () => {
+        requisicao.result.createObjectStore(INDEXED_DB_PASTA_STORE);
+      };
+      requisicao.onsuccess = () => resolve(requisicao.result);
+      requisicao.onerror = () => reject(requisicao.error);
+    });
+  }
+
+  async function salvarHandlePasta(handle){
+    try {
+      const db = await abrirIndexedDbPasta();
+      await new Promise((resolve, reject) => {
+        const transacao = db.transaction(INDEXED_DB_PASTA_STORE, 'readwrite');
+        transacao.objectStore(INDEXED_DB_PASTA_STORE).put(handle, INDEXED_DB_PASTA_CHAVE);
+        transacao.oncomplete = resolve;
+        transacao.onerror = () => reject(transacao.error);
+      });
+    } catch (erro) {
+      // Sem IndexedDB (ou erro ao salvar) — a pasta só não persiste entre
+      // navegações, sem quebrar o resto do fluxo.
+    }
+  }
+
+  async function carregarHandlePastaSalvo(){
+    try {
+      const db = await abrirIndexedDbPasta();
+      return await new Promise((resolve, reject) => {
+        const transacao = db.transaction(INDEXED_DB_PASTA_STORE, 'readonly');
+        const requisicao = transacao.objectStore(INDEXED_DB_PASTA_STORE).get(INDEXED_DB_PASTA_CHAVE);
+        requisicao.onsuccess = () => resolve(requisicao.result || null);
+        requisicao.onerror = () => reject(requisicao.error);
+      });
+    } catch (erro) {
+      return null;
+    }
+  }
+
+  async function limparHandlePastaSalvo(){
+    try {
+      const db = await abrirIndexedDbPasta();
+      db.transaction(INDEXED_DB_PASTA_STORE, 'readwrite').objectStore(INDEXED_DB_PASTA_STORE).delete(INDEXED_DB_PASTA_CHAVE);
+    } catch (erro) {
+      // Sem problema — só fica um registro obsoleto que será ignorado/
+      // sobrescrito na próxima vez que uma pasta for escolhida.
+    }
+  }
+
+  async function ativarPastaEscolhida(handle){
+    dirHandleAtual = handle;
+    pastaPedidosRetomar.hidden = true;
+    arquivosDaPasta = await listarArquivosDaPasta(handle);
+
+    if (arquivosDaPasta.length === 0){
+      mostrarMensagem('Nenhum arquivo .msg, .eml ou .pdf foi encontrado nessa pasta.', 'erro');
+    } else {
+      esconderMensagem();
+    }
+    renderizarListaPasta();
+    iniciarAtualizacaoAutomaticaPasta();
+    identificarPedidosNaoCacheados();
+  }
+
+  // Ao carregar a página, tenta retomar a pasta da navegação anterior sem
+  // precisar reabrir o seletor nativo: se a permissão ainda está
+  // concedida (comum — ela costuma durar a sessão do navegador), retoma
+  // sozinho; se não, mostra um botão leve que só reconfirma a permissão
+  // (sem reabrir o diálogo de escolher pasta).
+  async function tentarRetomarPastaSalva(){
+    if (!('showDirectoryPicker' in window)) return;
+
+    const handle = await carregarHandlePastaSalvo();
+    if (!handle) return;
+
+    try {
+      const permissao = await handle.queryPermission({ mode: 'readwrite' });
+      if (permissao === 'granted'){
+        await ativarPastaEscolhida(handle);
+        return;
+      }
+      if (permissao === 'denied'){
+        await limparHandlePastaSalvo();
+        return;
+      }
+
+      pastaPedidosRetomar.hidden = false;
+      btnRetomarPasta.onclick = async () => {
+        try {
+          const concedida = await handle.requestPermission({ mode: 'readwrite' });
+          if (concedida !== 'granted') return;
+          await ativarPastaEscolhida(handle);
+        } catch (erro) {
+          mostrarMensagem('Não foi possível reconectar à pasta anterior — escolha novamente.', 'erro');
+        }
+      };
+    } catch (erro) {
+      // Handle inválido (pasta movida/apagada/dispositivo removido) —
+      // ignora silenciosamente, como se não houvesse pasta salva.
+      await limparHandlePastaSalvo();
+    }
+  }
+
+  ['filtroPastaCnpj', 'filtroPastaNumeroPedido', 'filtroPastaDataEmissao'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => {
+      renderizarListaPasta(estadosMarcadosAtuais());
+    });
+  });
+
+  btnEscolherPasta.addEventListener('click', async () => {
+    const confirmado = await confirmarAcessoPasta();
+    if (!confirmado) return;
+
+    try {
+      const dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+      await salvarHandlePasta(dirHandle);
+      await ativarPastaEscolhida(dirHandle);
+    } catch (erro) {
+      if (erro.name !== 'AbortError'){
+        mostrarMensagem('Não foi possível abrir a pasta selecionada.', 'erro');
+      }
+    }
+  });
+
+  tentarRetomarPastaSalva();
+
+  function definirTodosCheckboxesPasta(marcado){
+    pastaPedidosLista.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+      checkbox.checked = marcado;
+    });
+  }
+
+  btnMarcarTodos.addEventListener('click', () => definirTodosCheckboxesPasta(true));
+  btnDesmarcarTodos.addEventListener('click', () => definirTodosCheckboxesPasta(false));
+
+  // Exclui de verdade da pasta no disco (removeEntry) — por isso a
+  // confirmação antes, e por isso o picker acima pede modo "readwrite".
+  async function excluirArquivosDaPasta(nomes){
+    if (!dirHandleAtual || nomes.length === 0) return;
+
+    const falhas = [];
+    for (const nome of nomes){
+      try {
+        await dirHandleAtual.removeEntry(nome);
+      } catch (erro) {
+        falhas.push(nome);
+      }
+    }
+
+    await atualizarListaPasta();
+
+    if (falhas.length > 0){
+      mostrarMensagem(
+        `Não foi possível excluir: ${falhas.join(', ')}. O arquivo pode estar aberto em outro programa.`,
+        'erro'
+      );
+    } else {
+      esconderMensagem();
+    }
+  }
+
+  pastaPedidosLista.addEventListener('click', async e => {
+    const botao = e.target.closest('.excluir-arquivo-pasta');
+    if (!botao) return;
+
+    const item = arquivosDaPasta[Number(botao.dataset.index)];
+    if (!item) return;
+
+    const confirmado = confirm(`Excluir o arquivo "${item.file.name}" da pasta? Essa ação não pode ser desfeita.`);
+    if (!confirmado) return;
+
+    await excluirArquivosDaPasta([item.file.name]);
+  });
+
+  btnExcluirSelecionados.addEventListener('click', async () => {
+    const checkboxes = Array.from(pastaPedidosLista.querySelectorAll('input[type="checkbox"]'));
+    const nomes = checkboxes
+      .filter(checkbox => checkbox.checked)
+      .map(checkbox => arquivosDaPasta[Number(checkbox.dataset.index)].file.name);
+
+    if (nomes.length === 0){
+      mostrarMensagem('Selecione ao menos um arquivo da pasta para excluir.', 'erro');
+      return;
+    }
+
+    const confirmado = confirm(
+      nomes.length === 1
+        ? `Excluir o arquivo "${nomes[0]}" da pasta? Essa ação não pode ser desfeita.`
+        : `Excluir ${nomes.length} arquivos selecionados da pasta? Essa ação não pode ser desfeita.`
+    );
+    if (!confirmado) return;
+
+    await excluirArquivosDaPasta(nomes);
+  });
+
+  btnUsarSelecionados.addEventListener('click', () => {
+    const checkboxes = Array.from(pastaPedidosLista.querySelectorAll('input[type="checkbox"]'));
+    const escolhidos = checkboxes
+      .filter(checkbox => checkbox.checked)
+      .map(checkbox => arquivosDaPasta[Number(checkbox.dataset.index)].file);
+
+    if (escolhidos.length === 0){
+      mostrarMensagem('Selecione ao menos um arquivo da pasta.', 'erro');
+      return;
+    }
+
+    syncFiles(escolhidos);
+    esconderMensagem();
+  });
+
+  const mensagemErroEl = document.getElementById('mensagemErro');
+
+  function mostrarMensagem(texto, classe){
+    mensagemErroEl.hidden = false;
+    mensagemErroEl.className = 'mensagem ' + classe;
+    mensagemErroEl.textContent = texto;
+  }
+
+  function esconderMensagem(){
+    mensagemErroEl.hidden = true;
+  }
+
+  const loaderTextEl = document.getElementById('loaderText');
+
+  function definirTextoLoader(texto){
+    loaderTextEl.textContent = texto;
+  }
+
+  // ---- Modal de vendedor / condição de pagamento ----
+  const modalGerar = document.getElementById('modalGerar');
+  const selectVendedor = document.getElementById('selectVendedor');
+  const checkAplicarTodos = document.getElementById('checkAplicarTodos');
+  const blocoCondicaoUnica = document.getElementById('blocoCondicaoUnica');
+  const selectCondicaoPrincipal = document.getElementById('selectCondicaoPrincipal');
+  const blocoCondicoesPorPedido = document.getElementById('blocoCondicoesPorPedido');
+  const checkManterDivergencia = document.getElementById('checkManterDivergencia');
+  const checkJuntarPedidos = document.getElementById('checkJuntarPedidos');
+  const modalSubtitulo = document.getElementById('modalSubtitulo');
+  const btnModalCancelar = document.getElementById('btnModalCancelar');
+  const btnModalConfirmar = document.getElementById('btnModalConfirmar');
+  const modalMensagemErroEl = document.getElementById('modalMensagemErro');
+  const btnAbrirCadastroVendedor = document.getElementById('btnAbrirCadastroVendedor');
+  const blocoCadastroVendedor = document.getElementById('blocoCadastroVendedor');
+  const inputCodigoVendedorManual = document.getElementById('inputCodigoVendedorManual');
+  const inputNomeVendedorManual = document.getElementById('inputNomeVendedorManual');
+  const mensagemCadastroVendedorEl = document.getElementById('mensagemCadastroVendedor');
+  const btnCancelarCadastroVendedor = document.getElementById('btnCancelarCadastroVendedor');
+  const btnSalvarCadastroVendedor = document.getElementById('btnSalvarCadastroVendedor');
+
+  // Mantém o cursor no lugar: só reposiciona se o toUpperCase() mudou o
+  // texto (evita mexer na seleção à toa a cada tecla digitada).
+  inputNomeVendedorManual.addEventListener('input', () => {
+    const inicio = inputNomeVendedorManual.selectionStart;
+    const fim = inputNomeVendedorManual.selectionEnd;
+    const maiuscula = inputNomeVendedorManual.value.toUpperCase();
+    if (maiuscula !== inputNomeVendedorManual.value){
+      inputNomeVendedorManual.value = maiuscula;
+      inputNomeVendedorManual.setSelectionRange(inicio, fim);
+    }
+  });
+
+  let pedidosAtuais = [];
+  let cnpjsDoLoteAtual = [];
+
+  function mostrarMensagemModal(texto){
+    modalMensagemErroEl.hidden = false;
+    modalMensagemErroEl.textContent = texto;
+  }
+
+  function esconderMensagemModal(){
+    modalMensagemErroEl.hidden = true;
+  }
+
+  function abrirCadastroVendedor(){
+    blocoCadastroVendedor.hidden = false;
+    btnAbrirCadastroVendedor.hidden = true;
+    mensagemCadastroVendedorEl.hidden = true;
+    inputCodigoVendedorManual.focus();
+  }
+
+  function fecharCadastroVendedor(){
+    blocoCadastroVendedor.hidden = true;
+    btnAbrirCadastroVendedor.hidden = false;
+    inputCodigoVendedorManual.value = '';
+    inputNomeVendedorManual.value = '';
+    mensagemCadastroVendedorEl.hidden = true;
+  }
+
+  btnAbrirCadastroVendedor.addEventListener('click', abrirCadastroVendedor);
+  btnCancelarCadastroVendedor.addEventListener('click', fecharCadastroVendedor);
+
+  btnSalvarCadastroVendedor.addEventListener('click', async () => {
+    const codigo = inputCodigoVendedorManual.value.trim();
+    const nome = inputNomeVendedorManual.value.trim();
+
+    if (!codigo){
+      mensagemCadastroVendedorEl.hidden = false;
+      mensagemCadastroVendedorEl.textContent = 'Informe o código do vendedor.';
+      return;
+    }
+
+    btnSalvarCadastroVendedor.disabled = true;
+    try {
+      const resposta = await fetch('/api/vendedores', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ cnpjs: cnpjsDoLoteAtual, codigo_vendedor: codigo, nome_vendedor: nome }),
+      });
+      const resultado = await resposta.json();
+
+      if (!resposta.ok || !resultado.ok){
+        throw new Error(resultado.mensagem || 'Falha ao cadastrar o vendedor.');
+      }
+
+      const opcoesVendedor = (resultado.vendedores || []).map(v => ({
+        value: v.codigo_vendedor,
+        texto: `${v.codigo_vendedor} - ${v.nome_vendedor || ''}`.trim(),
+      }));
+      preencherSelectComOpcoes(selectVendedor, opcoesVendedor, 'Selecione um vendedor...');
+      selectVendedor.value = codigo;
+      selectVendedor.dispatchEvent(new Event('change'));
+
+      fecharCadastroVendedor();
+    } catch (erro) {
+      mensagemCadastroVendedorEl.hidden = false;
+      mensagemCadastroVendedorEl.textContent = erro.message;
+    } finally {
+      btnSalvarCadastroVendedor.disabled = false;
+    }
+  });
+
+  function preencherSelectComOpcoes(select, opcoes, placeholder){
+    select.innerHTML = '';
+    const optionPlaceholder = document.createElement('option');
+    optionPlaceholder.value = '';
+    optionPlaceholder.textContent = placeholder;
+    select.appendChild(optionPlaceholder);
+
+    opcoes.forEach(opcao => {
+      const option = document.createElement('option');
+      option.value = opcao.value;
+      option.textContent = opcao.texto;
+      select.appendChild(option);
+    });
+  }
+
+  function montarBlocoPedidosIndividuais(pedidos, opcoesCondicao){
+    blocoCondicoesPorPedido.innerHTML = '';
+
+    pedidos.forEach(pedido => {
+      const linha = document.createElement('div');
+      linha.className = 'pedido-linha';
+
+      const rotulo = document.createElement('span');
+      rotulo.className = 'pedido-numero';
+      rotulo.textContent = `Pedido ${pedido.numeroPedido}`;
+
+      const select = document.createElement('select');
+      select.dataset.numeroPedido = pedido.numeroPedido;
+      preencherSelectComOpcoes(select, opcoesCondicao, 'Selecione...');
+
+      linha.appendChild(rotulo);
+      linha.appendChild(select);
+      blocoCondicoesPorPedido.appendChild(linha);
+    });
+  }
+
+  function atualizarEstadoConfirmar(){
+    esconderMensagemModal();
+
+    if (!selectVendedor.value){
+      btnModalConfirmar.disabled = true;
+      return;
+    }
+
+    if (checkAplicarTodos.checked){
+      btnModalConfirmar.disabled = !selectCondicaoPrincipal.value;
+      return;
+    }
+
+    const selectsIndividuais = Array.from(blocoCondicoesPorPedido.querySelectorAll('select'));
+    const algumSemCondicao = selectsIndividuais.some(select => !select.value);
+    btnModalConfirmar.disabled = algumSemCondicao;
+  }
+
+  function alternarModoCondicao(){
+    const aplicarParaTodos = checkAplicarTodos.checked;
+    blocoCondicaoUnica.hidden = !aplicarParaTodos;
+    blocoCondicoesPorPedido.hidden = aplicarParaTodos;
+    atualizarEstadoConfirmar();
+  }
+
+  function abrirModal(){
+    esconderMensagemModal();
+    checkAplicarTodos.checked = true;
+    checkManterDivergencia.checked = false;
+    checkJuntarPedidos.checked = false;
+    fecharCadastroVendedor();
+    alternarModoCondicao();
+    modalGerar.hidden = false;
+  }
+
+  function fecharModal(){
+    modalGerar.hidden = true;
+  }
+
+  selectVendedor.addEventListener('change', atualizarEstadoConfirmar);
+  selectCondicaoPrincipal.addEventListener('change', atualizarEstadoConfirmar);
+  checkAplicarTodos.addEventListener('change', alternarModoCondicao);
+  blocoCondicoesPorPedido.addEventListener('change', atualizarEstadoConfirmar);
+  btnModalCancelar.addEventListener('click', () => {
+    fecharModal();
+    submitBtn.disabled = cadastroDesatualizado || selectedFiles.files.length === 0;
+  });
+
+  async function carregarOpcoesDoCliente(cnpjs){
+    const parametroCnpjs = encodeURIComponent(cnpjs.join(','));
+    const [respostaVendedores, respostaCondicoes] = await Promise.all([
+      fetch(`/api/vendedores?cnpjs=${parametroCnpjs}`),
+      fetch(`/api/condicoes-pagamento?cnpjs=${parametroCnpjs}`),
+    ]);
+
+    const dadosVendedores = await respostaVendedores.json();
+    const dadosCondicoes = await respostaCondicoes.json();
+
+    if (!respostaVendedores.ok || !dadosVendedores.ok){
+      throw new Error(dadosVendedores.mensagem || 'Falha ao carregar vendedores do cliente.');
+    }
+    if (!respostaCondicoes.ok || !dadosCondicoes.ok){
+      throw new Error(dadosCondicoes.mensagem || 'Falha ao carregar condições de pagamento do cliente.');
+    }
+
+    return {
+      vendedores: dadosVendedores.vendedores || [],
+      condicoesPagamento: dadosCondicoes.condicoesPagamento || [],
+    };
+  }
+
+  async function prepararEAbrirModal(){
+    const formData = new FormData();
+    Array.from(selectedFiles.files).forEach(file => formData.append('arquivos', file));
+
+    const response = await fetch('/identificar-pedidos', {
+      method: 'POST',
+      body: formData,
+    });
+    const resultado = await response.json();
+
+    if (!response.ok || !resultado.ok){
+      throw new Error(resultado.mensagem || 'Falha ao identificar os pedidos selecionados.');
+    }
+
+    pedidosAtuais = resultado.pedidos;
+    const cnpjsDoLote = resultado.cnpjs || [resultado.cnpj];
+    cnpjsDoLoteAtual = cnpjsDoLote;
+
+    modalSubtitulo.textContent = cnpjsDoLote.length > 1
+      ? `Selecione o vendedor e a condição de pagamento (${cnpjsDoLote.length} filiais desta empresa neste lote).`
+      : 'Selecione o vendedor e a condição de pagamento para este cliente.';
+
+    const { vendedores, condicoesPagamento } = await carregarOpcoesDoCliente(cnpjsDoLote);
+
+    if (condicoesPagamento.length === 0){
+      throw new Error('Nenhuma condição de pagamento cadastrada para este cliente. Atualize as condições em Atualizações antes de gerar o pedido.');
+    }
+
+    // Sem vendedor cadastrado (sincronização nunca rodou, ou não tem o
+    // vendedor certo pra esse cliente) não bloqueia mais a geração — o
+    // modal abre do mesmo jeito, com o cadastro manual já em destaque.
+    const opcoesVendedor = vendedores.map(v => ({
+      value: v.codigo_vendedor,
+      texto: `${v.codigo_vendedor} - ${v.nome_vendedor || ''}`.trim(),
+    }));
+    const opcoesCondicao = condicoesPagamento.map(c => ({ value: c, texto: c }));
+
+    preencherSelectComOpcoes(selectVendedor, opcoesVendedor, 'Selecione um vendedor...');
+    preencherSelectComOpcoes(selectCondicaoPrincipal, opcoesCondicao, 'Selecione uma condição...');
+    montarBlocoPedidosIndividuais(pedidosAtuais, opcoesCondicao);
+
+    abrirModal();
+
+    if (vendedores.length === 0){
+      abrirCadastroVendedor();
+    }
+  }
+
+  exportForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (selectedFiles.files.length === 0) return;
+    esconderMensagem();
+    if (cadastroDesatualizado){
+      mostrarMensagem('Cadastro de produtos desatualizado. Atualize o cadastro antes de gerar pedidos.', 'erro');
+      return;
+    }
+
+    definirTextoLoader('Identificando pedidos...');
+    loaderOverlay.classList.add('active');
+    submitBtn.disabled = true;
+
+    try {
+      await prepararEAbrirModal();
+    } catch (error) {
+      mostrarMensagem(error.message, 'erro');
+      submitBtn.disabled = selectedFiles.files.length === 0;
+    } finally {
+      loaderOverlay.classList.remove('active');
+    }
+  });
+
+  btnModalConfirmar.addEventListener('click', async () => {
+    esconderMensagemModal();
+
+    const vendedor = selectVendedor.value;
+    if (!vendedor){
+      mostrarMensagemModal('Selecione um vendedor antes de continuar.');
+      return;
+    }
+
+    const aplicarParaTodos = checkAplicarTodos.checked;
+    let condicaoPagamento = '';
+    let condicoesPorPedido = {};
+
+    if (aplicarParaTodos){
+      condicaoPagamento = selectCondicaoPrincipal.value;
+      if (!condicaoPagamento){
+        mostrarMensagemModal('Selecione uma condição de pagamento antes de continuar.');
+        return;
+      }
+    } else {
+      const selectsIndividuais = Array.from(blocoCondicoesPorPedido.querySelectorAll('select'));
+      const semCondicao = selectsIndividuais.find(select => !select.value);
+      if (semCondicao){
+        mostrarMensagemModal(`O pedido ${semCondicao.dataset.numeroPedido} está sem condição de pagamento. Selecione uma condição para continuar.`);
+        return;
+      }
+      selectsIndividuais.forEach(select => {
+        condicoesPorPedido[select.dataset.numeroPedido] = select.value;
+      });
+    }
+
+    fecharModal();
+    definirTextoLoader('Enviando arquivos...');
+    loaderOverlay.classList.add('active');
+
+    try {
+      const formData = new FormData();
+      Array.from(selectedFiles.files).forEach(file => formData.append('arquivos', file));
+      formData.append('vendedor', vendedor);
+      formData.append('aplicar_condicao_para_todos', aplicarParaTodos ? 'true' : 'false');
+      formData.append('manter_divergencia_preco', checkManterDivergencia.checked ? 'true' : 'false');
+      formData.append('juntar_pedidos_em_um_arquivo', checkJuntarPedidos.checked ? 'true' : 'false');
+      if (aplicarParaTodos){
+        formData.append('condicao_pagamento', condicaoPagamento);
+      } else {
+        formData.append('condicoes_por_pedido', JSON.stringify(condicoesPorPedido));
+      }
+
+      const response = await fetch(exportForm.action, {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(errorText || 'Erro ao processar arquivos.');
+      }
+
+      const inicio = await response.json();
+      if (!inicio.ok || !inicio.job_id) {
+        throw new Error(inicio.mensagem || 'Erro ao iniciar o processamento.');
+      }
+
+      const arquivosEnviados = Array.from(selectedFiles.files);
+      const { blob, filename } = await acompanharProcessamento(inicio.job_id, inicio.total);
+      downloadBlob(blob, filename);
+      marcarComoImportados(arquivosEnviados);
+      resetState();
+    } catch (error) {
+      mostrarMensagem(error.message, 'erro');
+      submitBtn.disabled = selectedFiles.files.length === 0;
+    } finally {
+      loaderOverlay.classList.remove('active');
+    }
+  });
+
+  function acompanharProcessamento(jobId, total){
+    definirTextoLoader(`Processando arquivos... 0/${total}`);
+
+    return new Promise((resolve, reject) => {
+      const intervalo = setInterval(async () => {
+        try {
+          const statusResponse = await fetch(`/processar-status/${jobId}`);
+          if (!statusResponse.ok) {
+            clearInterval(intervalo);
+            reject(new Error('Não foi possível acompanhar o processamento.'));
+            return;
+          }
+
+          const status = await statusResponse.json();
+          definirTextoLoader(`Processando arquivos... ${status.processados}/${status.total}`);
+
+          if (!status.concluido) return;
+
+          clearInterval(intervalo);
+
+          const resultadoResponse = await fetch(`/processar-resultado/${jobId}`);
+          if (!resultadoResponse.ok) {
+            const errorText = await resultadoResponse.text();
+            reject(new Error(errorText || 'Erro ao processar arquivos.'));
+            return;
+          }
+
+          const blob = await resultadoResponse.blob();
+          const filename = getFileNameFromContentDisposition(resultadoResponse.headers.get('Content-Disposition')) || 'pedido.xlsx';
+          resolve({ blob, filename });
+        } catch (erro) {
+          clearInterval(intervalo);
+          reject(erro);
+        }
+      }, 500);
+    });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+{
+  "manifest_version": 3,
+  "name": "Salesforce Connector - Exportador de Pedidos",
+  "version": "0.3.0",
+  "description": "Ponte local entre o Exportador de Pedidos e uma aba Salesforce ja autenticada. Sem OAuth, sem API oficial de autenticacao, sem armazenar credenciais.",
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "cookies",
+    "alarms",
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://beautyholding.lightning.force.com/*",
+    "https://beautyholding.my.salesforce.com/*",
+    "http://127.0.0.1:5000/*",
+    "http://localhost:5000/*"
+  ],
+  "externally_connectable": {
+    "matches": [
+      "http://localhost/*",
+      "http://127.0.0.1/*"
+    ]
+  },
+  "action": {
+    "default_title": "Salesforce Connector",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}

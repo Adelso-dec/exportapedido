@@ -1,0 +1,12 @@
+{% macro tempo_desde(horas) -%}
+{%- set minutos = (horas * 60) | round | int -%}
+{%- if horas < 1 -%}
+  {%- if minutos <= 0 -%}
+agora mesmo
+  {%- else -%}
+há {{ minutos }} minuto{{ 's' if minutos != 1 else '' }}
+  {%- endif -%}
+{%- else -%}
+há {{ "%.1f"|format(horas) }}h
+{%- endif -%}
+{%- endmacro %}

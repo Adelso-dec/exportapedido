@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Embalagens</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23480e65'/%3E%3Crect x='7' y='9' width='18' height='14' rx='2.5' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M8 10L16 17L24 10' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #f6f4fb;
+    --card: #ffffff;
+    --ink: #201a2c;
+    --muted: #6c6478;
+    --line: #e6e1f0;
+    --purple: #480e65;
+    --purple-deep: #33094a;
+    --green: #00e56b;
+    --green-soft: #e3fdf0;
+    --red: #b6335f;
+    --red-soft: #fde8ef;
+  }
+
+  *{ box-sizing: border-box; }
+
+  body{
+    font-family: 'Inter', Arial, sans-serif;
+    background: var(--bg);
+    background-image: radial-gradient(circle at 1px 1px, rgba(72,14,101,0.07) 1px, transparent 0);
+    background-size: 22px 22px;
+    color: var(--ink);
+    margin: 0;
+    min-height: 100vh;
+    padding: 40px 20px;
+  }
+
+  .wrap{
+    width: 100%;
+    max-width: 880px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .versao-app{
+    margin-top: -8px;
+    font-size: 11px;
+    color: var(--muted);
+    opacity: 0.7;
+    text-align: right;
+  }
+
+  .card{
+    background: var(--card);
+    border-radius: 20px;
+    border: 1px solid var(--line);
+    box-shadow: 0 30px 60px -20px rgba(51,9,74,0.25);
+    padding: 32px 36px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before{
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, var(--purple), var(--green));
+  }
+
+  h1{
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 24px;
+    margin: 0 0 4px;
+    color: var(--purple-deep);
+  }
+
+  .subtitle{
+    color: var(--muted);
+    font-size: 14px;
+    margin: 0 0 18px;
+  }
+
+  .acoes{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  input[type="text"], input[type="number"]{
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    font-family: 'Inter', sans-serif;
+    font-size: 13.5px;
+  }
+
+  button{
+    background: var(--purple);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 20px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  button:hover{ background: var(--purple-deep); }
+  button:disabled{ background: #cabce0; cursor: not-allowed; }
+
+  button.secundario{ background: #cabce0; color: var(--purple-deep); }
+  button.secundario:hover{ background: #b9a8d6; }
+
+  .mensagem{
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 13.5px;
+  }
+
+  .mensagem.ok{ background: var(--green-soft); color: var(--purple-deep); }
+  .mensagem.erro{ background: var(--red-soft); color: var(--red); white-space: pre-wrap; }
+
+  .app-nav{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    row-gap: 6px;
+    margin-bottom: 4px;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .app-nav-brand{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--purple-deep);
+  }
+
+  .app-nav-links{ display: flex; gap: 4px; flex-wrap: wrap; }
+
+  .app-nav-links a{
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    text-decoration: none;
+    transition: background .15s ease, color .15s ease;
+  }
+
+  .app-nav-links a:hover{ background: var(--green-soft); color: var(--purple-deep); }
+  .app-nav-links a.ativo{ background: var(--purple); color: white; }
+
+  .produto-info{
+    margin: 4px 0 18px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #faf9fd;
+    border: 1px solid var(--line);
+    font-size: 13.5px;
+  }
+
+  .produto-info .ref{ font-family: 'JetBrains Mono', monospace; color: var(--purple-deep); font-weight: 600; }
+
+  .tabela-wrap{
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: auto;
+  }
+
+  table{
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  thead th{
+    background: var(--purple);
+    color: white;
+    text-align: left;
+    font-weight: 600;
+    font-size: 11.5px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    padding: 10px 12px;
+  }
+
+  tbody td{
+    padding: 8px 12px;
+    border-top: 1px solid var(--line);
+    color: var(--ink);
+    vertical-align: middle;
+  }
+
+  tbody tr:nth-child(even){ background: #faf9fd; }
+
+  td.num{ font-family: 'JetBrains Mono', monospace; }
+  td.codigo{ font-family: 'JetBrains Mono', monospace; color: var(--purple-deep); font-weight: 600; }
+  .vazio{ color: var(--muted); }
+
+  .input-fator{ width: 100px; padding: 6px 8px; font-size: 13px; }
+
+  .badge-corrigido{
+    display: inline-block;
+    margin-left: 6px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 600;
+    background: var(--green-soft);
+    color: #0a8a4a;
+  }
+
+  .form-nova-embalagem{
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+
+  .modal-overlay{
+    position: fixed;
+    inset: 0;
+    background: rgba(32,26,44,0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    padding: 20px;
+  }
+
+  .modal-overlay:not([hidden]){ display: flex; }
+
+  .modal-box{
+    background: var(--card);
+    border-radius: 16px;
+    max-width: 420px;
+    width: 100%;
+    padding: 24px 26px;
+    box-shadow: 0 30px 60px -20px rgba(51,9,74,0.35);
+  }
+
+  .modal-box p{ margin: 0 0 18px; font-size: 14.5px; line-height: 1.5; color: var(--ink); }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    {% include "_header.html" %}
+
+    <div class="card">
+      <h1>Corrigir embalagens</h1>
+      <p class="subtitle">Busque um produto pela Ref ou pelo EAN e corrija o fator de conversão de uma embalagem quando o valor sincronizado do Salesforce estiver errado. A correção manual tem prioridade e sobrevive a futuras sincronizações.</p>
+
+      <div class="acoes">
+        <input type="text" id="inputRef" placeholder="Ref ou EAN do produto (ex.: 0502-ME0766895 ou 7509546687247)" spellcheck="false" style="flex:1; min-width:220px;">
+        <button type="button" id="btnBuscarProduto">Buscar</button>
+      </div>
+
+      <div class="mensagem" data-mensagem hidden></div>
+
+      <div data-produto-resultado hidden>
+        <div class="produto-info">
+          <span class="ref" data-produto-ref></span> &mdash; <span data-produto-nome></span>
+        </div>
+
+        <div class="tabela-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tipo</th>
+                <th>Salesforce</th>
+                <th>Corrigido</th>
+                <th>Efetivo</th>
+                <th>Ação</th>
+              </tr>
+            </thead>
+            <tbody id="corpoTabelaEmbalagens"></tbody>
+          </table>
+        </div>
+
+        <div class="form-nova-embalagem">
+          <p class="subtitle" style="margin:0 0 10px;">Adicionar correção para um tipo de embalagem que não está na lista acima.</p>
+          <div class="acoes">
+            <input type="text" id="novoTipoEmbalagem" placeholder="Tipo (ex.: DZ)" spellcheck="false" style="width:120px;">
+            <input type="number" id="novoFatorEmbalagem" placeholder="Fator (UN)" step="any" min="0.0001" style="width:140px;">
+            <button type="button" id="btnAdicionarTipoEmbalagem">Salvar correção</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h1>De/para: código do cliente</h1>
+      <p class="subtitle">Quando o e-mail ou PDF do pedido não traz uma referência reconhecível pra um item, mapeie o código que o CLIENTE usa no próprio pedido (coluna "Produto" do e-mail, ou "Seq" do PDF) para o produto certo do nosso cadastro. Esse de/para é por cliente — cada um numera do seu jeito — e tem prioridade sobre a referência extraída do documento, mesmo quando ela também resolveria pra um produto.</p>
+
+      <div class="acoes">
+        <input type="text" id="inputProdutoDePara" placeholder="Ref ou EAN do produto (ex.: 0502-ME0009999)" spellcheck="false" style="flex:1; min-width:200px;">
+        <button type="button" id="btnBuscarProdutoDePara">Buscar produto</button>
+      </div>
+
+      <div class="mensagem" data-mensagem-de-para hidden></div>
+
+      <div data-produto-de-para-resultado hidden>
+        <div class="produto-info">
+          <span class="ref" data-produto-de-para-ref></span> &mdash; <span data-produto-de-para-nome></span>
+        </div>
+
+        <div class="acoes">
+          <input type="text" id="inputCnpjDePara" placeholder="CNPJ do cliente" style="width:170px;">
+          <input type="text" id="inputCodigoClienteDePara" placeholder="Código do cliente (ex.: 45522)" style="width:200px;">
+          <button type="button" id="btnSalvarDePara">Salvar de/para</button>
+        </div>
+      </div>
+
+      <div class="tabela-wrap" style="margin-top:18px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Cliente</th>
+              <th>Código do cliente</th>
+              <th>Produto</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody id="corpoTabelaDePara"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="versao-app">v{{ versao }}</div>
+  </div>
+
+  <div class="modal-overlay" data-modal-overlay hidden>
+    <div class="modal-box">
+      <p data-modal-texto></p>
+      <div class="acoes" style="justify-content:flex-end;">
+        <button type="button" class="secundario" data-modal-cancelar>Cancelar</button>
+        <button type="button" data-modal-confirmar>Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  function confirmarAcao(mensagem) {
+    return new Promise((resolve) => {
+      const overlay = document.querySelector('[data-modal-overlay]');
+      const texto = document.querySelector('[data-modal-texto]');
+      const btnConfirmar = document.querySelector('[data-modal-confirmar]');
+      const btnCancelar = document.querySelector('[data-modal-cancelar]');
+
+      texto.textContent = mensagem;
+      overlay.hidden = false;
+
+      function finalizar(resultado) {
+        overlay.hidden = true;
+        btnConfirmar.removeEventListener('click', onConfirmar);
+        btnCancelar.removeEventListener('click', onCancelar);
+        overlay.removeEventListener('click', onOverlayClick);
+        resolve(resultado);
+      }
+      function onConfirmar() { finalizar(true); }
+      function onCancelar() { finalizar(false); }
+      function onOverlayClick(evento) {
+        if (evento.target === overlay) finalizar(false);
+      }
+
+      btnConfirmar.addEventListener('click', onConfirmar);
+      btnCancelar.addEventListener('click', onCancelar);
+      overlay.addEventListener('click', onOverlayClick);
+    });
+  }
+
+  function escaparHtml(valor) {
+    const div = document.createElement('div');
+    div.textContent = valor === null || valor === undefined ? '' : String(valor);
+    return div.innerHTML;
+  }
+
+  function mostrarMensagem(texto, classe, seletor) {
+    const elemento = document.querySelector(seletor || '[data-mensagem]');
+    elemento.hidden = false;
+    elemento.className = 'mensagem ' + classe;
+    elemento.textContent = texto;
+  }
+
+  function celulaFator(valor) {
+    return (valor === null || valor === undefined)
+      ? '<span class="vazio">&mdash;</span>'
+      : escaparHtml(valor);
+  }
+
+  function linhaHtmlEmbalagem(linha) {
+    const temCorrecao = linha.fator_corrigido !== null && linha.fator_corrigido !== undefined;
+    return `
+      <tr data-tipo="${escaparHtml(linha.tipo_embalagem)}">
+        <td class="codigo">${escaparHtml(linha.tipo_embalagem)}</td>
+        <td class="num">${celulaFator(linha.fator_sincronizado)}</td>
+        <td><input type="number" step="any" min="0.0001" class="input-fator" value="${temCorrecao ? linha.fator_corrigido : ''}" placeholder="—"></td>
+        <td class="num"><strong>${escaparHtml(linha.fator_efetivo)}</strong>${temCorrecao ? '<span class="badge-corrigido">corrigido</span>' : ''}</td>
+        <td>
+          <button type="button" class="btn-salvar-linha">Salvar</button>
+          <button type="button" class="secundario btn-remover-linha" ${temCorrecao ? '' : 'hidden'}>Remover correção</button>
+        </td>
+      </tr>
+    `;
+  }
+
+  function renderizarProduto(produto) {
+    document.querySelector('[data-produto-resultado]').hidden = false;
+    document.querySelector('[data-produto-ref]').textContent = produto.id_externo;
+    document.querySelector('[data-produto-nome]').textContent = produto.encontrado
+      ? produto.nome_produto
+      : 'produto não encontrado no cadastro (a correção ainda pode ser salva, mas confira o código).';
+
+    const corpo = document.getElementById('corpoTabelaEmbalagens');
+    if (!produto.embalagens.length) {
+      corpo.innerHTML = '<tr><td colspan="5" class="vazio">Nenhuma embalagem cadastrada para esse produto ainda.</td></tr>';
+    } else {
+      corpo.innerHTML = produto.embalagens.map(linhaHtmlEmbalagem).join('');
+    }
+
+    corpo.querySelectorAll('.btn-salvar-linha').forEach((botao) => botao.addEventListener('click', salvarLinha));
+    corpo.querySelectorAll('.btn-remover-linha').forEach((botao) => botao.addEventListener('click', removerLinha));
+  }
+
+  async function buscarEmbalagens(ref) {
+    const resposta = await fetch(`/api/embalagens/${encodeURIComponent(ref)}`);
+    return resposta.json();
+  }
+
+  function refResolvida() {
+    // A busca aceita Ref OU EAN (ver produtos_db.buscar_produto_embalagens);
+    // salvar/remover correção SEMPRE usa a Ref canônica já resolvida pela
+    // última busca (mostrada em [data-produto-ref]), nunca o texto digitado
+    // em #inputRef — se a busca foi por EAN, o texto digitado não é a Ref.
+    return document.querySelector('[data-produto-ref]').textContent.trim();
+  }
+
+  async function enviarCorrecao(tipo, fator) {
+    const ref = refResolvida();
+    if (!tipo || !fator) {
+      mostrarMensagem('Informe o tipo de embalagem e o fator de conversão.', 'erro');
+      return;
+    }
+
+    try {
+      const resposta = await fetch('/api/embalagens/correcao', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id_externo: ref, tipo_embalagem: tipo, fator_conversao: fator }),
+      });
+      const resultado = await resposta.json();
+
+      if (resultado.ok) {
+        mostrarMensagem(`Correção salva: ${tipo.toUpperCase()} = ${fator}.`, 'ok');
+        renderizarProduto(resultado.produto);
+      } else {
+        mostrarMensagem(resultado.mensagem || 'Falha ao salvar a correção.', 'erro');
+      }
+    } catch (erro) {
+      mostrarMensagem(erro.message, 'erro');
+    }
+  }
+
+  async function salvarLinha(evento) {
+    const linha = evento.target.closest('tr');
+    const tipo = linha.dataset.tipo;
+    const input = linha.querySelector('.input-fator');
+    await enviarCorrecao(tipo, input.value.trim());
+  }
+
+  async function removerLinha(evento) {
+    const linha = evento.target.closest('tr');
+    const tipo = linha.dataset.tipo;
+    const ref = refResolvida();
+
+    const confirmado = await confirmarAcao(
+      `Remover a correção manual de "${tipo}"? Volta a valer o valor sincronizado do Salesforce (se houver).`
+    );
+    if (!confirmado) return;
+
+    try {
+      const resposta = await fetch('/api/embalagens/correcao/remover', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id_externo: ref, tipo_embalagem: tipo }),
+      });
+      const resultado = await resposta.json();
+
+      if (resultado.ok) {
+        mostrarMensagem('Correção removida.', 'ok');
+        renderizarProduto(resultado.produto);
+      } else {
+        mostrarMensagem(resultado.mensagem || 'Falha ao remover a correção.', 'erro');
+      }
+    } catch (erro) {
+      mostrarMensagem(erro.message, 'erro');
+    }
+  }
+
+  async function buscarProduto() {
+    const ref = document.getElementById('inputRef').value.trim();
+    if (!ref) return;
+
+    mostrarMensagem('Buscando...', '');
+    try {
+      const produto = await buscarEmbalagens(ref);
+      mostrarMensagem(
+        produto.encontrado ? 'Produto encontrado.' : 'Produto não encontrado no cadastro — confira a Ref.',
+        produto.encontrado ? 'ok' : 'erro'
+      );
+      renderizarProduto(produto);
+    } catch (erro) {
+      mostrarMensagem(erro.message, 'erro');
+    }
+  }
+
+  document.getElementById('btnBuscarProduto').addEventListener('click', buscarProduto);
+  document.getElementById('inputRef').addEventListener('keydown', (evento) => {
+    if (evento.key === 'Enter') {
+      evento.preventDefault();
+      buscarProduto();
+    }
+  });
+
+  document.getElementById('btnAdicionarTipoEmbalagem').addEventListener('click', async () => {
+    const tipoInput = document.getElementById('novoTipoEmbalagem');
+    const fatorInput = document.getElementById('novoFatorEmbalagem');
+    await enviarCorrecao(tipoInput.value.trim(), fatorInput.value.trim());
+    tipoInput.value = '';
+    fatorInput.value = '';
+  });
+
+  // ------------------------------------------------------------
+  // De/para: código do cliente <-> produto
+  // ------------------------------------------------------------
+  function linhaHtmlDePara(linha) {
+    const nomeCliente = linha.razao_social_cliente ? ` &mdash; ${escaparHtml(linha.razao_social_cliente)}` : '';
+    const nomeProduto = linha.nome_produto
+      ? escaparHtml(linha.nome_produto)
+      : '<span class="vazio">produto não encontrado no cadastro</span>';
+    return `
+      <tr data-cnpj="${escaparHtml(linha.cnpj_cliente)}" data-codigo="${escaparHtml(linha.codigo_cliente)}">
+        <td class="num">${escaparHtml(linha.cnpj_cliente)}${nomeCliente}</td>
+        <td class="codigo">${escaparHtml(linha.codigo_cliente)}</td>
+        <td><span class="codigo">${escaparHtml(linha.id_externo)}</span><br>${nomeProduto}</td>
+        <td><button type="button" class="secundario btn-remover-de-para">Remover</button></td>
+      </tr>
+    `;
+  }
+
+  function renderizarListaDePara(linhas) {
+    const corpo = document.getElementById('corpoTabelaDePara');
+    if (!linhas.length) {
+      corpo.innerHTML = '<tr><td colspan="4" class="vazio">Nenhum de/para cadastrado ainda.</td></tr>';
+    } else {
+      corpo.innerHTML = linhas.map(linhaHtmlDePara).join('');
+    }
+    corpo.querySelectorAll('.btn-remover-de-para').forEach((botao) => botao.addEventListener('click', removerDePara));
+  }
+
+  async function carregarListaDePara() {
+    const resposta = await fetch('/api/de-para-cliente');
+    const resultado = await resposta.json();
+    if (resultado.ok) renderizarListaDePara(resultado.linhas);
+  }
+
+  async function buscarProdutoDePara() {
+    const busca = document.getElementById('inputProdutoDePara').value.trim();
+    if (!busca) return;
+
+    mostrarMensagem('Buscando...', '', '[data-mensagem-de-para]');
+    try {
+      const produto = await buscarEmbalagens(busca);
+      mostrarMensagem(
+        produto.encontrado ? 'Produto encontrado.' : 'Produto não encontrado no cadastro — confira a Ref.',
+        produto.encontrado ? 'ok' : 'erro',
+        '[data-mensagem-de-para]'
+      );
+      document.querySelector('[data-produto-de-para-resultado]').hidden = false;
+      document.querySelector('[data-produto-de-para-ref]').textContent = produto.id_externo;
+      document.querySelector('[data-produto-de-para-nome]').textContent = produto.encontrado
+        ? produto.nome_produto
+        : 'produto não encontrado no cadastro (o de/para ainda pode ser salvo, mas confira o código).';
+    } catch (erro) {
+      mostrarMensagem(erro.message, 'erro', '[data-mensagem-de-para]');
+    }
+  }
+
+  async function salvarDePara() {
+    const idExterno = document.querySelector('[data-produto-de-para-ref]').textContent.trim();
+    const cnpjCliente = document.getElementById('inputCnpjDePara').value.trim();
+    const codigoCliente = document.getElementById('inputCodigoClienteDePara').value.trim();
+
+    if (!cnpjCliente || !codigoCliente) {
+      mostrarMensagem('Informe o CNPJ do cliente e o código do produto nele.', 'erro', '[data-mensagem-de-para]');
+      return;
+    }
+
+    try {
+      const resposta = await fetch('/api/de-para-cliente', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ cnpj_cliente: cnpjCliente, codigo_cliente: codigoCliente, id_externo: idExterno }),
+      });
+      const resultado = await resposta.json();
+
+      if (resultado.ok) {
+        mostrarMensagem(`De/para salvo: ${codigoCliente} -> ${idExterno}.`, 'ok', '[data-mensagem-de-para]');
+        renderizarListaDePara(resultado.linhas);
+        document.getElementById('inputCodigoClienteDePara').value = '';
+      } else {
+        mostrarMensagem(resultado.mensagem || 'Falha ao salvar o de/para.', 'erro', '[data-mensagem-de-para]');
+      }
+    } catch (erro) {
+      mostrarMensagem(erro.message, 'erro', '[data-mensagem-de-para]');
+    }
+  }
+
+  async function removerDePara(evento) {
+    const linha = evento.target.closest('tr');
+    const cnpjCliente = linha.dataset.cnpj;
+    const codigoCliente = linha.dataset.codigo;
+
+    const confirmado = await confirmarAcao(
+      `Remover o de/para do código "${codigoCliente}" desse cliente? O item volta a ser resolvido só pela referência do e-mail/PDF.`
+    );
+    if (!confirmado) return;
+
+    try {
+      const resposta = await fetch('/api/de-para-cliente/remover', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ cnpj_cliente: cnpjCliente, codigo_cliente: codigoCliente }),
+      });
+      const resultado = await resposta.json();
+
+      if (resultado.ok) {
+        mostrarMensagem('De/para removido.', 'ok', '[data-mensagem-de-para]');
+        renderizarListaDePara(resultado.linhas);
+      } else {
+        mostrarMensagem(resultado.mensagem || 'Falha ao remover o de/para.', 'erro', '[data-mensagem-de-para]');
+      }
+    } catch (erro) {
+      mostrarMensagem(erro.message, 'erro', '[data-mensagem-de-para]');
+    }
+  }
+
+  document.getElementById('btnBuscarProdutoDePara').addEventListener('click', buscarProdutoDePara);
+  document.getElementById('inputProdutoDePara').addEventListener('keydown', (evento) => {
+    if (evento.key === 'Enter') {
+      evento.preventDefault();
+      buscarProdutoDePara();
+    }
+  });
+  document.getElementById('btnSalvarDePara').addEventListener('click', salvarDePara);
+
+  carregarListaDePara();
+</script>
+</body>
+</html>

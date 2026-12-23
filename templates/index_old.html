@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Exportador de Pedidos</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            margin: 0;
+            padding: 40px 20px;
+        }
+        .card {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+            padding: 28px;
+        }
+        h1 {
+            margin-top: 0;
+            color: #1f3a5f;
+        }
+        input[type="file"] {
+            width: 100%;
+            margin: 16px 0;
+            padding: 10px;
+            border: 1px solid #ccd5e0;
+            border-radius: 8px;
+            background: #fbfdff;
+        }
+        button {
+            background: #1f6feb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 18px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #1555b4;
+        }
+        .hint {
+            color: #56657a;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Exportar pedidos a partir de .eml</h1>
+        <p class="hint">Selecione um ou mais arquivos .eml para gerar um arquivo .xlsx por pedido. Se enviar vários pedidos, será baixado um .zip.</p>
+
+        <form action="/processar" method="post" enctype="multipart/form-data">
+            <input type="file" name="arquivos" multiple accept=".eml">
+            <button type="submit">Gerar arquivos</button>
+        </form>
+    </div>
+</body>
+</html>

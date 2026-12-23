@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relatórios</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23480e65'/%3E%3Crect x='7' y='9' width='18' height='14' rx='2.5' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M8 10L16 17L24 10' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #f6f4fb;
+    --card: #ffffff;
+    --ink: #201a2c;
+    --muted: #6c6478;
+    --line: #e6e1f0;
+    --purple: #480e65;
+    --purple-deep: #33094a;
+    --green: #00e56b;
+    --green-soft: #e3fdf0;
+    --red: #b6335f;
+    --red-soft: #fde8ef;
+  }
+
+  *{ box-sizing: border-box; }
+
+  body{
+    font-family: 'Inter', Arial, sans-serif;
+    background: var(--bg);
+    background-image: radial-gradient(circle at 1px 1px, rgba(72,14,101,0.07) 1px, transparent 0);
+    background-size: 22px 22px;
+    color: var(--ink);
+    margin: 0;
+    min-height: 100vh;
+    padding: 40px 20px;
+  }
+
+  .wrap{
+    width: 100%;
+    max-width: 880px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .versao-app{
+    margin-top: -8px;
+    font-size: 11px;
+    color: var(--muted);
+    opacity: 0.7;
+    text-align: right;
+  }
+
+  .card{
+    background: var(--card);
+    border-radius: 20px;
+    border: 1px solid var(--line);
+    box-shadow: 0 30px 60px -20px rgba(51,9,74,0.25);
+    padding: 32px 36px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before{
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, var(--purple), var(--green));
+  }
+
+  h1{
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 24px;
+    margin: 0 0 4px;
+    color: var(--purple-deep);
+  }
+
+  .subtitle{
+    color: var(--muted);
+    font-size: 14px;
+    margin: 0 0 20px;
+  }
+
+  .app-nav{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    row-gap: 6px;
+    margin-bottom: 4px;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .app-nav-brand{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--purple-deep);
+  }
+
+  .app-nav-links{ display: flex; gap: 4px; flex-wrap: wrap; }
+
+  .app-nav-links a{
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    text-decoration: none;
+    transition: background .15s ease, color .15s ease;
+  }
+
+  .app-nav-links a:hover{ background: var(--green-soft); color: var(--purple-deep); }
+  .app-nav-links a.ativo{ background: var(--purple); color: white; }
+
+  .tiles{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .tile{
+    background: #faf9fd;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 16px;
+  }
+
+  .tile-rotulo{
+    font-size: 11.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .tile-valor{
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 22px;
+    color: var(--purple-deep);
+    font-weight: 600;
+  }
+
+  .abas{
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+  }
+
+  .aba-relatorio{
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 13.5px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+  }
+
+  .aba-relatorio:hover{ background: var(--green-soft); color: var(--purple-deep); }
+  .aba-relatorio.ativa{ background: var(--purple); color: white; }
+
+  .filtros{
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  /* Grid em vez de flex-wrap: os campos se acomodam em quantas colunas
+     couberem no card (880px), sem depender de uma largura fixa por
+     campo pra decidir onde quebra a linha — evita um campo isolado
+     "sobrando" sozinho numa linha. */
+  .filtros-campos{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 10px;
+  }
+
+  .filtros-acoes{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .campo-filtro{ display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+
+  .campo-filtro label{
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .campo-filtro input{
+    width: 100%;
+    padding: 9px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+  }
+
+  button{
+    background: var(--purple);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 13.5px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  button:hover{ background: var(--purple-deep); }
+  button.secundario{ background: #cabce0; color: var(--purple-deep); }
+  button.secundario:hover{ background: #b9a8d6; }
+
+  .acoes-exportar{ display: flex; gap: 8px; margin-left: auto; }
+
+  .tabela-wrap{
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: auto;
+    max-height: 520px;
+  }
+
+  table{
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  thead th{
+    position: sticky;
+    top: 0;
+    background: var(--purple);
+    color: white;
+    text-align: left;
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    padding: 10px 12px;
+  }
+
+  tbody td{
+    padding: 8px 12px;
+    border-top: 1px solid var(--line);
+    color: var(--ink);
+    vertical-align: middle;
+  }
+
+  tbody tr:nth-child(even){ background: #faf9fd; }
+  td.vazio{ color: var(--muted); white-space: normal; text-align: center; padding: 24px 12px; }
+
+  .paginacao{
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+
+  .paginacao select{
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+  }
+
+  .paginacao-navegacao{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .paginacao-navegacao button{
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+
+  .paginacao-navegacao button:disabled{
+    background: #e6e1f0;
+    color: var(--muted);
+    cursor: not-allowed;
+  }
+
+  @media (max-width: 760px){
+    .tiles{ grid-template-columns: repeat(2, 1fr); }
+    .acoes-exportar{ margin-left: 0; width: 100%; }
+    .paginacao{ flex-direction: column; align-items: stretch; }
+    .paginacao-navegacao{ justify-content: space-between; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    {% include "_header.html" %}
+
+    <div class="card">
+      <h1>Relatórios</h1>
+      <p class="subtitle">Histórico de pedidos processados a partir desta versão — exporte em Excel ou PDF. Os filtros de data/pedido/CNPJ/raiz do CNPJ/produto valem para a aba selecionada.</p>
+
+      <div class="tiles">
+        <div class="tile">
+          <div class="tile-rotulo">Pedidos no período</div>
+          <div class="tile-valor" id="tileTotalPedidos">—</div>
+        </div>
+        <div class="tile">
+          <div class="tile-rotulo">Valor Bruto do Pedido</div>
+          <div class="tile-valor" id="tileValorBruto">—</div>
+        </div>
+        <div class="tile">
+          <div class="tile-rotulo">Valor total em Pedido</div>
+          <div class="tile-valor" id="tileValorPedido">—</div>
+        </div>
+        <div class="tile">
+          <div class="tile-rotulo">Valor total em Crítica</div>
+          <div class="tile-valor" id="tileValorCritica">—</div>
+        </div>
+        <div class="tile">
+          <div class="tile-rotulo">% do valor em Crítica</div>
+          <div class="tile-valor" id="tilePercCritica">—</div>
+        </div>
+        <div class="tile">
+          <div class="tile-rotulo">Valor Líquido</div>
+          <div class="tile-valor" id="tileValorLiquido">—</div>
+        </div>
+      </div>
+
+      <div class="abas">
+        <button type="button" class="aba-relatorio ativa" data-tipo="criticas">Crítica</button>
+        <button type="button" class="aba-relatorio" data-tipo="pedidos">Pedidos</button>
+        <button type="button" class="aba-relatorio" data-tipo="clientes">Clientes</button>
+        <button type="button" class="aba-relatorio" data-tipo="produtos">Produtos</button>
+        <button type="button" class="aba-relatorio" data-tipo="motivos-critica">Motivos de Crítica</button>
+        <button type="button" class="aba-relatorio" data-tipo="produtos-criticados">Produtos Mais Criticados</button>
+        <button type="button" class="aba-relatorio" data-tipo="clientes-taxa-critica">Clientes - Taxa de Crítica</button>
+        <button type="button" class="aba-relatorio" data-tipo="vendedores-taxa-critica">Vendedores - Taxa de Crítica</button>
+      </div>
+
+      <div class="filtros">
+        <div class="filtros-campos">
+          <div class="campo-filtro">
+            <label for="filtroDataInicio">De</label>
+            <input type="date" id="filtroDataInicio">
+          </div>
+          <div class="campo-filtro">
+            <label for="filtroDataFim">Até</label>
+            <input type="date" id="filtroDataFim">
+          </div>
+          <div class="campo-filtro">
+            <label for="filtroNumeroPedido">Número do pedido</label>
+            <input type="text" id="filtroNumeroPedido" placeholder="ex.: 8595308">
+          </div>
+          <div class="campo-filtro">
+            <label for="filtroCnpj">CNPJ do cliente</label>
+            <input type="text" id="filtroCnpj" placeholder="só números">
+          </div>
+          <div class="campo-filtro">
+            <label for="filtroCnpjRaiz" title="Raiz do CNPJ (8 primeiros dígitos)">Raiz do CNPJ</label>
+            <input type="text" id="filtroCnpjRaiz" placeholder="8 primeiros dígitos" maxlength="8">
+          </div>
+          <div class="campo-filtro">
+            <label for="filtroProduto">Produto (código ou descrição)</label>
+            <input type="text" id="filtroProduto" placeholder="ex.: ME0006867">
+          </div>
+        </div>
+        <div class="filtros-acoes">
+          <button type="button" id="btnFiltrar">Filtrar</button>
+          <button type="button" class="secundario" id="btnLimparFiltros">Limpar filtros</button>
+          <div class="acoes-exportar">
+            <button type="button" class="secundario" id="btnExportarExcel">Exportar Excel</button>
+            <button type="button" class="secundario" id="btnExportarPdf">Exportar PDF</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="tabela-wrap">
+        <table>
+          <thead id="relatorioThead"></thead>
+          <tbody id="relatorioTbody"></tbody>
+        </table>
+      </div>
+
+      <div class="paginacao">
+        <div class="campo-filtro">
+          <label for="seletorTamanhoPagina">Registros por página</label>
+          <select id="seletorTamanhoPagina">
+            <option value="10">10</option>
+            <option value="15" selected>15</option>
+            <option value="30">30</option>
+            <option value="35">35</option>
+            <option value="50">50</option>
+            <option value="100">100</option>
+          </select>
+        </div>
+        <div class="paginacao-navegacao">
+          <button type="button" class="secundario" id="btnPaginaAnterior">‹ Anterior</button>
+          <span id="indicadorPagina">—</span>
+          <button type="button" class="secundario" id="btnProximaPagina">Próxima ›</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="versao-app">v{{ versao }}</div>
+  </div>
+
+<script>
+  let abaAtual = 'criticas';
+  // Antes do primeiro "Filtrar", trocar de aba só mostra o estado vazio
+  // de novo — depois dele, os filtros já estão "aplicados" e trocar de
+  // aba busca os dados daquela aba na hora, com o mesmo filtro.
+  let jaFiltrouAlgumaVez = false;
+
+  const thead = document.getElementById('relatorioThead');
+  const tbody = document.getElementById('relatorioTbody');
+  const seletorTamanhoPagina = document.getElementById('seletorTamanhoPagina');
+  const btnPaginaAnterior = document.getElementById('btnPaginaAnterior');
+  const btnProximaPagina = document.getElementById('btnProximaPagina');
+  const indicadorPagina = document.getElementById('indicadorPagina');
+
+  // Paginação é só client-side: a API já devolve todas as linhas do
+  // filtro atual numa chamada só (dados que crescem devagar, pedido a
+  // pedido — nada que justifique paginar no servidor ainda). As
+  // exportações (Excel/PDF) continuam pegando o relatório inteiro,
+  // ignorando a paginação da tela.
+  let cabecalhoAtual = [];
+  let colunasAtuais = [];
+  let linhasAtuais = [];
+  let paginaAtual = 1;
+  let tamanhoPagina = Number(seletorTamanhoPagina.value);
+
+  function obterFiltros(){
+    return {
+      data_inicio: document.getElementById('filtroDataInicio').value,
+      data_fim: document.getElementById('filtroDataFim').value,
+      numero_pedido: document.getElementById('filtroNumeroPedido').value.trim(),
+      cnpj: document.getElementById('filtroCnpj').value.trim(),
+      cnpj_raiz: document.getElementById('filtroCnpjRaiz').value.trim(),
+      produto: document.getElementById('filtroProduto').value.trim(),
+    };
+  }
+
+  function montarQueryString(filtros){
+    const parametros = new URLSearchParams();
+    Object.entries(filtros).forEach(([chave, valor]) => {
+      if (valor) parametros.set(chave, valor);
+    });
+    return parametros.toString();
+  }
+
+  function formatarMoeda(valor){
+    return (valor || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  }
+
+  function formatarValorCelula(valor, coluna){
+    if (valor === null || valor === undefined || valor === '') return '';
+    if (coluna === 'processado_em' && typeof valor === 'string'){
+      const data = new Date(valor);
+      if (!Number.isNaN(data.getTime())){
+        return data.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      }
+    }
+    if (typeof valor === 'number') {
+      // Colunas de dinheiro (valor_total_pedido, preco_tabela, valor_total_perdido
+      // etc.) sempre com 2 casas decimais, mesmo quando o valor é "redondo"
+      // (ex.: 100 vira "100,00") -- padrão brasileiro de moeda, com separador
+      // de milhar. Sem isso, um valor_total inteiro (comum quando o preço é
+      // redondo) aparecia sem a formatação, só pra esse caso específico.
+      const ehColunaDeDinheiro = /^(valor|preco)/.test(coluna);
+      if (ehColunaDeDinheiro) {
+        return valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+      // Demais números (quantidade, contagens, percentuais): separador de
+      // milhar sempre, casas decimais só quando o valor realmente tiver.
+      return valor.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+    }
+    return String(valor);
+  }
+
+  function renderizarTabela(cabecalho, colunas, linhas){
+    thead.innerHTML = '<tr>' + cabecalho.map(titulo => `<th>${titulo}</th>`).join('') + '</tr>';
+
+    if (!linhas.length){
+      tbody.innerHTML = `<tr><td class="vazio" colspan="${cabecalho.length}">Nenhum dado encontrado para os filtros selecionados.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = linhas.map(linha => {
+      const celulas = colunas.map(coluna => `<td>${formatarValorCelula(linha[coluna], coluna)}</td>`).join('');
+      return `<tr>${celulas}</tr>`;
+    }).join('');
+  }
+
+  function totalPaginas(){
+    return Math.max(1, Math.ceil(linhasAtuais.length / tamanhoPagina));
+  }
+
+  function renderizarPaginaAtual(){
+    const total = totalPaginas();
+    if (paginaAtual > total) paginaAtual = total;
+    if (paginaAtual < 1) paginaAtual = 1;
+
+    const inicio = (paginaAtual - 1) * tamanhoPagina;
+    const paginaDeLinhas = linhasAtuais.slice(inicio, inicio + tamanhoPagina);
+    renderizarTabela(cabecalhoAtual, colunasAtuais, paginaDeLinhas);
+
+    indicadorPagina.textContent = linhasAtuais.length
+      ? `Página ${paginaAtual} de ${total} (${linhasAtuais.length} registro${linhasAtuais.length > 1 ? 's' : ''})`
+      : 'Nenhum registro';
+    btnPaginaAnterior.disabled = paginaAtual <= 1;
+    btnProximaPagina.disabled = paginaAtual >= total;
+  }
+
+  async function carregarRelatorio(){
+    const qs = montarQueryString(obterFiltros());
+    try {
+      const resposta = await fetch(`/api/relatorios/${abaAtual}?${qs}`);
+      const dados = await resposta.json();
+      if (!dados.ok){
+        tbody.innerHTML = `<tr><td class="vazio">${dados.mensagem || 'Erro ao carregar relatório.'}</td></tr>`;
+        return;
+      }
+      cabecalhoAtual = dados.cabecalho;
+      colunasAtuais = dados.colunas;
+      linhasAtuais = dados.linhas;
+      paginaAtual = 1;
+      renderizarPaginaAtual();
+    } catch (erro) {
+      tbody.innerHTML = `<tr><td class="vazio">Erro ao carregar relatório: ${erro.message}</td></tr>`;
+    }
+  }
+
+  async function atualizarTiles(){
+    // Mesmos filtros da tabela (antes só data_inicio/data_fim entravam
+    // aqui — número do pedido, CNPJ e produto ficavam de fora, então os
+    // cards não refletiam o filtro aplicado na tabela).
+    const qs = montarQueryString(obterFiltros());
+    try {
+      const resposta = await fetch(`/api/relatorios/pedidos?${qs}`);
+      const dados = await resposta.json();
+      if (!dados.ok) return;
+
+      const totalPedidos = dados.linhas.length;
+      const valorPedido = dados.linhas.reduce((soma, l) => soma + (l.valor_total_pedido || 0), 0);
+      const valorCritica = dados.linhas.reduce((soma, l) => soma + (l.valor_total_critica || 0), 0);
+      const base = valorPedido + valorCritica;
+      const percCritica = base > 0 ? (valorCritica / base) * 100 : 0;
+      // Valor Líquido exclui da subtração os itens mantidos por divergência
+      // de preço: esses são entregues 100% (só viram aviso na Crítica), não
+      // representam perda real — ver valor_total_critica_liquida em produtos_db.py.
+      const valorCriticaLiquida = dados.linhas.reduce((soma, l) => soma + (l.valor_total_critica_liquida || 0), 0);
+      const valorLiquido = valorPedido - valorCriticaLiquida;
+      // Valor Bruto é o valor integral do pedido tal como veio no e-mail/PDF
+      // (MSG/PDF/EML), antes de qualquer corte -- valorPedido já conta cheio
+      // os itens mantidos por divergência (iguais nos dois lados, Pedido e
+      // Crítica), então somar valorCriticaLiquida (que já EXCLUI esses
+      // itens mantidos) reconstrói o total original sem contar nada em
+      // dobro. Ver valor_total_critica_liquida em produtos_db.py.
+      const valorBruto = valorPedido + valorCriticaLiquida;
+
+      document.getElementById('tileTotalPedidos').textContent = totalPedidos;
+      document.getElementById('tileValorBruto').textContent = formatarMoeda(valorBruto);
+      document.getElementById('tileValorPedido').textContent = formatarMoeda(valorPedido);
+      document.getElementById('tileValorCritica').textContent = formatarMoeda(valorCritica);
+      document.getElementById('tilePercCritica').textContent = percCritica.toFixed(1) + '%';
+      document.getElementById('tileValorLiquido').textContent = formatarMoeda(valorLiquido);
+    } catch (erro) {
+      // Tiles são só um resumo visual — uma falha aqui não deve travar a tabela principal.
+    }
+  }
+
+  // O navegador restaura sozinho o valor digitado antes nesses campos ao
+  // voltar pela navegação (botão Voltar) — comportamento nativo dele,
+  // nada a ver com o estado em memória da página (que já reseta certo).
+  // Sem isso, o campo volta preenchido com um filtro de uma aba
+  // diferente da que fica ativa por padrão (sempre "Crítica"), e
+  // "Filtrar" busca esse filtro na aba errada — parece "sem dados"
+  // quando na verdade é só o filtro errado pro relatório errado.
+  function limparFiltros(){
+    document.getElementById('filtroDataInicio').value = '';
+    document.getElementById('filtroDataFim').value = '';
+    document.getElementById('filtroNumeroPedido').value = '';
+    document.getElementById('filtroCnpj').value = '';
+    document.getElementById('filtroCnpjRaiz').value = '';
+    document.getElementById('filtroProduto').value = '';
+  }
+
+  // Guarda a última consulta (aba + filtros + paginação) pra sobreviver à
+  // navegação entre páginas — sessionStorage (não localStorage) porque é
+  // só "enquanto o usuário está usando o app agora", não pra sempre; some
+  // sozinho ao fechar a aba/navegador, o que é o esperado aqui.
+  const CHAVE_ESTADO_RELATORIOS = 'exportaPedido.relatoriosEstado';
+
+  function salvarEstadoRelatorios(){
+    try {
+      sessionStorage.setItem(CHAVE_ESTADO_RELATORIOS, JSON.stringify({
+        abaAtual,
+        filtros: obterFiltros(),
+        tamanhoPagina,
+        paginaAtual,
+      }));
+    } catch (erro) {
+      // sessionStorage indisponível (ex.: navegação privada) — só não
+      // sobrevive à navegação, sem quebrar o resto do fluxo.
+    }
+  }
+
+  function lerEstadoRelatorios(){
+    try {
+      const bruto = sessionStorage.getItem(CHAVE_ESTADO_RELATORIOS);
+      return bruto ? JSON.parse(bruto) : null;
+    } catch (erro) {
+      return null;
+    }
+  }
+
+  // Chamada no "pageshow" (carregamento normal ou volta pela navegação):
+  // se já existe uma consulta salva desta sessão, restaura aba/filtros e
+  // busca os dados de novo (nunca reaproveita linhas antigas em cache —
+  // podem existir pedidos novos processados enquanto o usuário estava em
+  // outra página). Sem consulta salva, mantém o estado zerado de sempre.
+  async function restaurarOuZerar(){
+    const estado = lerEstadoRelatorios();
+    if (!estado){
+      limparFiltros();
+      mostrarEstadoInicial();
+      return;
+    }
+
+    document.querySelectorAll('.aba-relatorio').forEach(botao => {
+      botao.classList.toggle('ativa', botao.dataset.tipo === estado.abaAtual);
+    });
+    abaAtual = estado.abaAtual || abaAtual;
+
+    const filtros = estado.filtros || {};
+    document.getElementById('filtroDataInicio').value = filtros.data_inicio || '';
+    document.getElementById('filtroDataFim').value = filtros.data_fim || '';
+    document.getElementById('filtroNumeroPedido').value = filtros.numero_pedido || '';
+    document.getElementById('filtroCnpj').value = filtros.cnpj || '';
+    document.getElementById('filtroCnpjRaiz').value = filtros.cnpj_raiz || '';
+    document.getElementById('filtroProduto').value = filtros.produto || '';
+
+    if (estado.tamanhoPagina){
+      tamanhoPagina = estado.tamanhoPagina;
+      seletorTamanhoPagina.value = String(tamanhoPagina);
+    }
+
+    jaFiltrouAlgumaVez = true;
+    await carregarRelatorio();
+    paginaAtual = estado.paginaAtual || 1;
+    renderizarPaginaAtual();
+    atualizarTiles();
+  }
+
+  function mostrarEstadoInicial(){
+    thead.innerHTML = '';
+    tbody.innerHTML = '<tr><td class="vazio">Selecione os filtros desejados e clique em "Filtrar" para ver os dados.</td></tr>';
+    cabecalhoAtual = [];
+    colunasAtuais = [];
+    linhasAtuais = [];
+    paginaAtual = 1;
+    indicadorPagina.textContent = '—';
+    btnPaginaAnterior.disabled = true;
+    btnProximaPagina.disabled = true;
+  }
+
+  document.querySelectorAll('.aba-relatorio').forEach(botao => {
+    botao.addEventListener('click', () => {
+      document.querySelectorAll('.aba-relatorio').forEach(b => b.classList.remove('ativa'));
+      botao.classList.add('ativa');
+      abaAtual = botao.dataset.tipo;
+      if (jaFiltrouAlgumaVez){
+        carregarRelatorio();
+        salvarEstadoRelatorios();
+      } else {
+        mostrarEstadoInicial();
+      }
+    });
+  });
+
+  document.getElementById('btnFiltrar').addEventListener('click', () => {
+    jaFiltrouAlgumaVez = true;
+    carregarRelatorio();
+    atualizarTiles();
+    salvarEstadoRelatorios();
+  });
+
+  document.getElementById('btnLimparFiltros').addEventListener('click', () => {
+    limparFiltros();
+    // Limpar e já buscar de novo (em vez de só esvaziar os campos) evita
+    // a tabela ficar mostrando dados de um filtro que não é mais o que
+    // está nos campos — "limpar" aqui já mostra tudo da aba atual.
+    jaFiltrouAlgumaVez = true;
+    carregarRelatorio();
+    atualizarTiles();
+    salvarEstadoRelatorios();
+  });
+
+  seletorTamanhoPagina.addEventListener('change', () => {
+    tamanhoPagina = Number(seletorTamanhoPagina.value);
+    paginaAtual = 1;
+    renderizarPaginaAtual();
+    if (jaFiltrouAlgumaVez) salvarEstadoRelatorios();
+  });
+
+  btnPaginaAnterior.addEventListener('click', () => {
+    paginaAtual -= 1;
+    renderizarPaginaAtual();
+    if (jaFiltrouAlgumaVez) salvarEstadoRelatorios();
+  });
+
+  btnProximaPagina.addEventListener('click', () => {
+    paginaAtual += 1;
+    renderizarPaginaAtual();
+    if (jaFiltrouAlgumaVez) salvarEstadoRelatorios();
+  });
+
+  document.getElementById('btnExportarExcel').addEventListener('click', () => {
+    const qs = montarQueryString(obterFiltros());
+    window.location.href = `/api/relatorios/${abaAtual}/exportar/xlsx?${qs}`;
+  });
+
+  document.getElementById('btnExportarPdf').addEventListener('click', () => {
+    const qs = montarQueryString(obterFiltros());
+    window.location.href = `/api/relatorios/${abaAtual}/exportar/pdf?${qs}`;
+  });
+
+  // "pageshow" (não só a execução normal do script) porque a restauração
+  // nativa do navegador (valor do campo ao voltar pela navegação) roda
+  // DEPOIS da execução síncrona do script — limpar aqui garante que a
+  // limpeza vence, não o contrário. Dispara tanto num carregamento normal
+  // quanto ao voltar pela navegação.
+  window.addEventListener('pageshow', () => {
+    restaurarOuZerar();
+  });
+</script>
+</body>
+</html>

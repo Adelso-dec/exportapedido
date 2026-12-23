@@ -1,0 +1,906 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atualizações</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23480e65'/%3E%3Crect x='7' y='9' width='18' height='14' rx='2.5' fill='none' stroke='white' stroke-width='2'/%3E%3Cpath d='M8 10L16 17L24 10' fill='none' stroke='white' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #f6f4fb;
+    --card: #ffffff;
+    --ink: #201a2c;
+    --muted: #6c6478;
+    --line: #e6e1f0;
+    --purple: #480e65;
+    --purple-deep: #33094a;
+    --green: #00e56b;
+    --green-soft: #e3fdf0;
+    --red: #b6335f;
+    --red-soft: #fde8ef;
+  }
+
+  *{ box-sizing: border-box; }
+
+  body{
+    font-family: 'Inter', Arial, sans-serif;
+    background: var(--bg);
+    background-image: radial-gradient(circle at 1px 1px, rgba(72,14,101,0.07) 1px, transparent 0);
+    background-size: 22px 22px;
+    color: var(--ink);
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+
+  .wrap{
+    width: 100%;
+    max-width: 880px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .versao-app{
+    margin-top: -8px;
+    font-size: 11px;
+    color: var(--muted);
+    opacity: 0.7;
+    text-align: right;
+  }
+
+  .card{
+    background: var(--card);
+    border-radius: 20px;
+    border: 1px solid var(--line);
+    box-shadow: 0 30px 60px -20px rgba(51,9,74,0.25);
+    padding: 32px 36px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before{
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, var(--purple), var(--green));
+  }
+
+  h1{
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 24px;
+    margin: 0 0 4px;
+    color: var(--purple-deep);
+  }
+
+  h2{
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 17px;
+    margin: 0 0 6px;
+    color: var(--purple-deep);
+  }
+
+  .subtitle{
+    color: var(--muted);
+    font-size: 14px;
+    margin: 0 0 18px;
+  }
+
+  .campo{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  input[type="file"]{
+    border: 1.5px dashed #cabce0;
+    border-radius: 12px;
+    background: #fbfaff;
+    padding: 14px;
+    font-size: 13.5px;
+  }
+
+  .acoes{
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  button{
+    background: var(--purple);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 20px;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  button:hover{ background: var(--purple-deep); }
+
+  button:disabled{
+    background: #cabce0;
+    cursor: not-allowed;
+  }
+
+  button.secundario{ background: #cabce0; color: var(--purple-deep); }
+  button.secundario:hover{ background: #b9a8d6; }
+
+  [hidden]{ display: none !important; }
+
+  .acoes-duas-colunas{
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .acoes-duas-colunas > div{
+    flex: 1 1 260px;
+  }
+
+  .acoes-duas-colunas .rotulo-acao{
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin-bottom: 8px;
+  }
+
+  .progresso{
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 4px;
+  }
+
+  .progresso.ativo{ display: flex; }
+
+  .progresso-trilha{
+    height: 8px;
+    border-radius: 999px;
+    background: #ece7f6;
+    overflow: hidden;
+  }
+
+  .progresso-preenchimento{
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--purple), var(--green));
+    transition: width .15s ease;
+  }
+
+  .progresso-preenchimento.indeterminado{
+    width: 40% !important;
+    animation: deslizar 1.1s ease-in-out infinite;
+  }
+
+  @keyframes deslizar{
+    0%{ margin-left: 0%; }
+    50%{ margin-left: 60%; }
+    100%{ margin-left: 0%; }
+  }
+
+  .progresso-texto{
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .mensagem{
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 13.5px;
+  }
+
+  .mensagem.ok{
+    background: var(--green-soft);
+    color: var(--purple-deep);
+  }
+
+  .mensagem.erro{
+    background: var(--red-soft);
+    color: var(--red);
+    white-space: pre-wrap;
+  }
+
+  .app-nav{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    row-gap: 6px;
+    margin-bottom: 4px;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .app-nav-brand{
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--purple-deep);
+  }
+
+  .app-nav-links{ display: flex; gap: 4px; flex-wrap: wrap; }
+
+  .app-nav-links a{
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    text-decoration: none;
+    transition: background .15s ease, color .15s ease;
+  }
+
+  .app-nav-links a:hover{ background: var(--green-soft); color: var(--purple-deep); }
+  .app-nav-links a.ativo{ background: var(--purple); color: white; }
+
+  .spinner-inline{
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2.5px solid rgba(72,14,101,0.15);
+    border-top-color: var(--purple);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    vertical-align: middle;
+  }
+
+  .spinner-inline[hidden]{ display: none; }
+
+  @keyframes spin{
+    to{ transform: rotate(360deg); }
+  }
+
+  .modal-overlay{
+    position: fixed;
+    inset: 0;
+    background: rgba(32,26,44,0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    padding: 20px;
+  }
+
+  .modal-overlay:not([hidden]){ display: flex; }
+
+  .modal-box{
+    background: var(--card);
+    border-radius: 16px;
+    max-width: 420px;
+    width: 100%;
+    padding: 24px 26px;
+    box-shadow: 0 30px 60px -20px rgba(51,9,74,0.35);
+  }
+
+  .modal-box p{
+    margin: 0 0 18px;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+{% from "_formatadores.html" import tempo_desde %}
+<body>
+  <div class="wrap">
+    {% include "_header.html" %}
+
+    <div class="card">
+      <h1>Atualizações</h1>
+      <p class="subtitle">Mantenha produtos, clientes, vendedores e condições de pagamento sincronizados com o Salesforce, ou importe planilhas manualmente. Para configurar a extensão do navegador, vá em Configurações.</p>
+    </div>
+
+    <div class="card">
+      <h2>Produtos</h2>
+
+      <div class="mensagem {{ 'erro' if info_cadastro.desatualizado else 'ok' }}" style="margin-top:0; margin-bottom:18px;" data-status-cadastro>
+        {% if info_cadastro.ultima_importacao %}
+          Última importação: {{ tempo_desde(info_cadastro.horas_desde) }}
+          {% if info_cadastro.desatualizado %} &mdash; desatualizado, geração de pedidos bloqueada{% endif %}
+        {% else %}
+          Nenhuma importação feita ainda &mdash; geração de pedidos bloqueada até a primeira importação.
+        {% endif %}
+      </div>
+
+      <div class="acoes-duas-colunas">
+        <div>
+          <div class="rotulo-acao">Importar planilha</div>
+          <p class="subtitle" style="margin:0 0 10px;">Envie o export de produtos (Salesforce) para atualizar status e estoque.</p>
+          <form class="campo" id="formProdutos" data-destino="/cadastro/produtos">
+            <input type="file" name="arquivo" accept=".xlsx" required>
+            <div class="acoes">
+              <button type="submit">Importar produtos</button>
+            </div>
+            <div class="progresso" data-progresso>
+              <div class="progresso-trilha"><div class="progresso-preenchimento" data-preenchimento></div></div>
+              <div class="progresso-texto" data-texto>Enviando... 0%</div>
+            </div>
+          </form>
+          <div class="mensagem" data-mensagem hidden></div>
+        </div>
+        <div>
+          <div class="rotulo-acao">Atualizar via Salesforce</div>
+          <p class="subtitle" style="margin:0 0 10px;">Consulta o Salesforce (na aba já autenticada, via extensão do navegador) e grava direto no cadastro.</p>
+          <div class="acoes">
+            <button type="button" id="btnSfAtualizarProdutos">Atualizar Produtos</button>
+            <span class="spinner-inline" data-sf-spinner hidden></span>
+          </div>
+          <div class="mensagem" data-sf-mensagem-produtos hidden></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Clientes &rarr; tabela de preço</h2>
+
+      <div class="acoes-duas-colunas">
+        <div>
+          <div class="rotulo-acao">Importar planilha</div>
+          <p class="subtitle" style="margin:0 0 10px;">Envie o arquivo com o CNPJ de cada cliente e sua tabela de preço.</p>
+          <form class="campo" id="formClientes" data-destino="/cadastro/clientes">
+            <input type="file" name="arquivo" accept=".xlsx" required>
+            <div class="acoes">
+              <button type="submit">Importar clientes</button>
+            </div>
+            <div class="progresso" data-progresso>
+              <div class="progresso-trilha"><div class="progresso-preenchimento" data-preenchimento></div></div>
+              <div class="progresso-texto" data-texto>Enviando... 0%</div>
+            </div>
+          </form>
+          <div class="mensagem" data-mensagem hidden></div>
+        </div>
+        <div>
+          <div class="rotulo-acao">Atualizar via Salesforce</div>
+          <p class="subtitle" style="margin:0 0 10px;">Consulta o Salesforce e grava direto a relação cliente/tabela de preço.</p>
+          <div class="acoes">
+            <button type="button" id="btnSfAtualizarClientes">Atualizar Tabela do Cliente</button>
+            <span class="spinner-inline" data-sf-spinner-clientes hidden></span>
+          </div>
+          <div class="mensagem" data-sf-mensagem-clientes hidden></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Vendedores</h2>
+      <p class="subtitle">Consulta o Salesforce e grava os vendedores por cliente. Não há planilha manual para esta entidade.</p>
+      <div class="acoes">
+        <button type="button" id="btnSfAtualizarVendedores">Atualizar Vendedores</button>
+        <span class="spinner-inline" data-sf-spinner-vendedores hidden></span>
+      </div>
+      <div class="mensagem" data-sf-mensagem-vendedores hidden></div>
+    </div>
+
+    <div class="card">
+      <h2>Condições de pagamento</h2>
+      <p class="subtitle">Consulta o Salesforce e grava as condições de pagamento por cliente. Não há planilha manual para esta entidade.</p>
+      <div class="acoes">
+        <button type="button" id="btnSfAtualizarCondicoesPagamento">Atualizar Condições de Pagamento</button>
+        <span class="spinner-inline" data-sf-spinner-condicoes-pagamento hidden></span>
+      </div>
+      <div class="mensagem" data-sf-mensagem-condicoes-pagamento hidden></div>
+    </div>
+
+    <div class="card">
+      <h2>Correções centrais</h2>
+      <p class="subtitle">Puxa do servidor central as correções de embalagem e os de/paras de código do cliente feitos em outras máquinas. Precisa estar configurado em Configurações.</p>
+      <div class="acoes">
+        <button type="button" id="btnSincronizarCorrecoesCentrais">Sincronizar correções</button>
+        <span class="spinner-inline" data-correcoes-spinner hidden></span>
+      </div>
+      <div class="mensagem" data-correcoes-mensagem hidden></div>
+    </div>
+
+    <div class="versao-app">v{{ versao }}</div>
+  </div>
+
+  <div class="modal-overlay" data-modal-overlay hidden>
+    <div class="modal-box">
+      <p data-modal-texto></p>
+      <div class="acoes" style="justify-content:flex-end;">
+        <button type="button" data-modal-cancelar class="secundario">Cancelar</button>
+        <button type="button" data-modal-confirmar>Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  function gerarRequestId() {
+    return crypto.randomUUID();
+  }
+
+  function confirmarAcao(mensagem) {
+    return new Promise((resolve) => {
+      const overlay = document.querySelector('[data-modal-overlay]');
+      const texto = document.querySelector('[data-modal-texto]');
+      const btnConfirmar = document.querySelector('[data-modal-confirmar]');
+      const btnCancelar = document.querySelector('[data-modal-cancelar]');
+
+      texto.textContent = mensagem;
+      overlay.hidden = false;
+
+      function finalizar(resultado) {
+        overlay.hidden = true;
+        btnConfirmar.removeEventListener('click', onConfirmar);
+        btnCancelar.removeEventListener('click', onCancelar);
+        overlay.removeEventListener('click', onOverlayClick);
+        resolve(resultado);
+      }
+      function onConfirmar() { finalizar(true); }
+      function onCancelar() { finalizar(false); }
+      function onOverlayClick(evento) {
+        if (evento.target === overlay) finalizar(false);
+      }
+
+      btnConfirmar.addEventListener('click', onConfirmar);
+      btnCancelar.addEventListener('click', onCancelar);
+      overlay.addEventListener('click', onOverlayClick);
+    });
+  }
+
+  async function obterConfigSalesforce() {
+    const resposta = await fetch('/api/salesforce/status');
+    return resposta.json();
+  }
+
+  function enviarParaExtensao(extensionId, mensagem) {
+    return new Promise((resolve, reject) => {
+      if (!window.chrome || !chrome.runtime || !chrome.runtime.sendMessage) {
+        reject(new Error('CONNECTOR_NOT_AVAILABLE: extensão não detectada neste navegador.'));
+        return;
+      }
+
+      chrome.runtime.sendMessage(extensionId, mensagem, (resposta) => {
+        if (chrome.runtime.lastError) {
+          reject(new Error('CONNECTOR_NOT_INSTALLED: ' + chrome.runtime.lastError.message));
+          return;
+        }
+        resolve(resposta);
+      });
+    });
+  }
+
+  function mostrarMensagemSf(seletor, texto, classe) {
+    const elemento = document.querySelector(seletor);
+    elemento.hidden = false;
+    elemento.className = 'mensagem ' + classe;
+    elemento.textContent = texto;
+  }
+
+  function sufixoRemovidos(resultado) {
+    const removidos = resultado.totalLinhasRemovidas || 0;
+    return removidos > 0 ? `, ${removidos} removida(s)` : '';
+  }
+
+  // POST genérico pros 4 endpoints de sincronização — `forcar` é repassado
+  // pro backend quando o usuário confirmou remover mesmo depois do aviso
+  // de RECONCILIACAO_ABORTADA (ver as 4 funções atualizarXSalesforce).
+  async function enviarSincronizacaoFlask(url, respostaExtensao, forcar) {
+    const respostaFlask = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...respostaExtensao, forcar }),
+    });
+    return respostaFlask.json();
+  }
+
+  let sfAtualizacaoEmAndamento = false;
+
+  function definirControlesSfHabilitados(habilitado) {
+    const seletores = [
+      '#btnSfAtualizarProdutos', '#btnSfAtualizarClientes',
+      '#btnSfAtualizarVendedores', '#btnSfAtualizarCondicoesPagamento',
+      '#btnSincronizarCorrecoesCentrais',
+      '#formProdutos button[type="submit"]', '#formProdutos input[type="file"]',
+      '#formClientes button[type="submit"]', '#formClientes input[type="file"]',
+    ];
+    seletores.forEach(seletor => {
+      document.querySelectorAll(seletor).forEach(elemento => { elemento.disabled = !habilitado; });
+    });
+  }
+
+  window.addEventListener('beforeunload', (evento) => {
+    if (!sfAtualizacaoEmAndamento) return;
+    evento.preventDefault();
+    evento.returnValue = '';
+  });
+
+  async function atualizarProdutosSalesforce() {
+    const confirmado = await confirmarAcao('Isso vai consultar o Salesforce e gravar/atualizar o cadastro de produtos (produtos.db). Continuar?');
+    if (!confirmado) return;
+
+    mostrarMensagemSf('[data-sf-mensagem-produtos]', 'Consultando Salesforce...', '');
+
+    sfAtualizacaoEmAndamento = true;
+    definirControlesSfHabilitados(false);
+
+    const botaoAtualizar = document.getElementById('btnSfAtualizarProdutos');
+    const spinner = document.querySelector('[data-sf-spinner]');
+    const textoOriginalBotao = botaoAtualizar.textContent;
+    botaoAtualizar.textContent = 'Atualizando...';
+    spinner.hidden = false;
+
+    try {
+      const config = await obterConfigSalesforce();
+      if (!config.configured) {
+        mostrarMensagemSf('[data-sf-mensagem-produtos]', 'Integração não configurada — vá em Configurações e cole o ID da extensão.', 'erro');
+        return;
+      }
+
+      const respostaExtensao = await enviarParaExtensao(config.extensionId, {
+        type: 'SF_QUERY',
+        requestId: gerarRequestId(),
+        soql: config.syncQuery,
+      });
+
+      mostrarMensagemSf('[data-sf-mensagem-produtos]', 'Gravando no cadastro...', '');
+
+      let resultado = await enviarSincronizacaoFlask('/api/salesforce/sync-products', respostaExtensao, false);
+
+      if (!resultado.success && resultado.error && resultado.error.code === 'RECONCILIACAO_ABORTADA') {
+        const forcar = await confirmarAcao(`${resultado.error.message} Forçar a remoção mesmo assim?`);
+        if (forcar) {
+          mostrarMensagemSf('[data-sf-mensagem-produtos]', 'Gravando no cadastro (forçado)...', '');
+          resultado = await enviarSincronizacaoFlask('/api/salesforce/sync-products', respostaExtensao, true);
+        }
+      }
+
+      if (resultado.success) {
+        mostrarMensagemSf(
+          '[data-sf-mensagem-produtos]',
+          `Cadastro atualizado: ${resultado.totalProdutosSalesforce} produto(s) do Salesforce -> ${resultado.totalLinhasGravadas} linha(s) gravada(s) em produtos.db${sufixoRemovidos(resultado)}.`,
+          'ok'
+        );
+
+        const status = document.querySelector('[data-status-cadastro]');
+        if (status) {
+          status.textContent = 'Última importação: agora mesmo';
+          status.className = 'mensagem ok';
+        }
+      } else {
+        mostrarMensagemSf('[data-sf-mensagem-produtos]', (resultado.error && resultado.error.message) || 'Falha ao atualizar produtos.', 'erro');
+      }
+    } catch (erro) {
+      mostrarMensagemSf('[data-sf-mensagem-produtos]', erro.message, 'erro');
+    } finally {
+      sfAtualizacaoEmAndamento = false;
+      definirControlesSfHabilitados(true);
+      botaoAtualizar.textContent = textoOriginalBotao;
+      spinner.hidden = true;
+    }
+  }
+
+  async function atualizarClientesSalesforce() {
+    const confirmado = await confirmarAcao('Isso vai consultar o Salesforce e gravar/atualizar a relação cliente/tabela de preço. Continuar?');
+    if (!confirmado) return;
+
+    mostrarMensagemSf('[data-sf-mensagem-clientes]', 'Consultando Salesforce...', '');
+
+    sfAtualizacaoEmAndamento = true;
+    definirControlesSfHabilitados(false);
+
+    const botaoAtualizarClientes = document.getElementById('btnSfAtualizarClientes');
+    const spinnerClientes = document.querySelector('[data-sf-spinner-clientes]');
+    const textoOriginalBotaoClientes = botaoAtualizarClientes.textContent;
+    botaoAtualizarClientes.textContent = 'Atualizando...';
+    spinnerClientes.hidden = false;
+
+    try {
+      const config = await obterConfigSalesforce();
+      if (!config.configured) {
+        mostrarMensagemSf('[data-sf-mensagem-clientes]', 'Integração não configurada — vá em Configurações e cole o ID da extensão.', 'erro');
+        return;
+      }
+
+      const respostaExtensao = await enviarParaExtensao(config.extensionId, {
+        type: 'SF_QUERY',
+        requestId: gerarRequestId(),
+        soql: config.clientesQuery,
+      });
+
+      mostrarMensagemSf('[data-sf-mensagem-clientes]', 'Gravando a relação cliente/tabela de preço...', '');
+
+      let resultado = await enviarSincronizacaoFlask('/api/salesforce/sync-clients', respostaExtensao, false);
+
+      if (!resultado.success && resultado.error && resultado.error.code === 'RECONCILIACAO_ABORTADA') {
+        const forcar = await confirmarAcao(`${resultado.error.message} Forçar a remoção mesmo assim?`);
+        if (forcar) {
+          mostrarMensagemSf('[data-sf-mensagem-clientes]', 'Gravando a relação cliente/tabela de preço (forçado)...', '');
+          resultado = await enviarSincronizacaoFlask('/api/salesforce/sync-clients', respostaExtensao, true);
+        }
+      }
+
+      if (resultado.success) {
+        mostrarMensagemSf(
+          '[data-sf-mensagem-clientes]',
+          `Relação cliente/tabela atualizada: ${resultado.totalContasSalesforce} conta(s) do Salesforce -> ${resultado.totalLinhasGravadas} linha(s) gravada(s)${sufixoRemovidos(resultado)}.`,
+          'ok'
+        );
+      } else {
+        mostrarMensagemSf('[data-sf-mensagem-clientes]', (resultado.error && resultado.error.message) || 'Falha ao atualizar a relação cliente/tabela.', 'erro');
+      }
+    } catch (erro) {
+      mostrarMensagemSf('[data-sf-mensagem-clientes]', erro.message, 'erro');
+    } finally {
+      sfAtualizacaoEmAndamento = false;
+      definirControlesSfHabilitados(true);
+      botaoAtualizarClientes.textContent = textoOriginalBotaoClientes;
+      spinnerClientes.hidden = true;
+    }
+  }
+
+  async function atualizarVendedoresSalesforce() {
+    const confirmado = await confirmarAcao('Isso vai consultar o Salesforce e gravar/atualizar os vendedores por cliente. Continuar?');
+    if (!confirmado) return;
+
+    mostrarMensagemSf('[data-sf-mensagem-vendedores]', 'Consultando Salesforce...', '');
+
+    sfAtualizacaoEmAndamento = true;
+    definirControlesSfHabilitados(false);
+
+    const botaoAtualizarVendedores = document.getElementById('btnSfAtualizarVendedores');
+    const spinnerVendedores = document.querySelector('[data-sf-spinner-vendedores]');
+    const textoOriginalBotaoVendedores = botaoAtualizarVendedores.textContent;
+    botaoAtualizarVendedores.textContent = 'Atualizando...';
+    spinnerVendedores.hidden = false;
+
+    try {
+      const config = await obterConfigSalesforce();
+      if (!config.configured) {
+        mostrarMensagemSf('[data-sf-mensagem-vendedores]', 'Integração não configurada — vá em Configurações e cole o ID da extensão.', 'erro');
+        return;
+      }
+
+      const respostaExtensao = await enviarParaExtensao(config.extensionId, {
+        type: 'SF_QUERY',
+        requestId: gerarRequestId(),
+        soql: config.vendedoresQuery,
+      });
+
+      mostrarMensagemSf('[data-sf-mensagem-vendedores]', 'Gravando os vendedores por cliente...', '');
+
+      let resultado = await enviarSincronizacaoFlask('/api/salesforce/sync-sellers', respostaExtensao, false);
+
+      if (!resultado.success && resultado.error && resultado.error.code === 'RECONCILIACAO_ABORTADA') {
+        const forcar = await confirmarAcao(`${resultado.error.message} Forçar a remoção mesmo assim?`);
+        if (forcar) {
+          mostrarMensagemSf('[data-sf-mensagem-vendedores]', 'Gravando os vendedores por cliente (forçado)...', '');
+          resultado = await enviarSincronizacaoFlask('/api/salesforce/sync-sellers', respostaExtensao, true);
+        }
+      }
+
+      if (resultado.success) {
+        mostrarMensagemSf(
+          '[data-sf-mensagem-vendedores]',
+          `Vendedores atualizados: ${resultado.totalRegistrosSalesforce} registro(s) do Salesforce -> ${resultado.totalLinhasGravadas} linha(s) gravada(s)${sufixoRemovidos(resultado)}.`,
+          'ok'
+        );
+      } else {
+        mostrarMensagemSf('[data-sf-mensagem-vendedores]', (resultado.error && resultado.error.message) || 'Falha ao atualizar os vendedores.', 'erro');
+      }
+    } catch (erro) {
+      mostrarMensagemSf('[data-sf-mensagem-vendedores]', erro.message, 'erro');
+    } finally {
+      sfAtualizacaoEmAndamento = false;
+      definirControlesSfHabilitados(true);
+      botaoAtualizarVendedores.textContent = textoOriginalBotaoVendedores;
+      spinnerVendedores.hidden = true;
+    }
+  }
+
+  async function atualizarCondicoesPagamentoSalesforce() {
+    const confirmado = await confirmarAcao('Isso vai consultar o Salesforce e gravar/atualizar as condições de pagamento por cliente. Continuar?');
+    if (!confirmado) return;
+
+    mostrarMensagemSf('[data-sf-mensagem-condicoes-pagamento]', 'Consultando Salesforce...', '');
+
+    sfAtualizacaoEmAndamento = true;
+    definirControlesSfHabilitados(false);
+
+    const botaoAtualizarCondicoesPagamento = document.getElementById('btnSfAtualizarCondicoesPagamento');
+    const spinnerCondicoesPagamento = document.querySelector('[data-sf-spinner-condicoes-pagamento]');
+    const textoOriginalBotaoCondicoesPagamento = botaoAtualizarCondicoesPagamento.textContent;
+    botaoAtualizarCondicoesPagamento.textContent = 'Atualizando...';
+    spinnerCondicoesPagamento.hidden = false;
+
+    try {
+      const config = await obterConfigSalesforce();
+      if (!config.configured) {
+        mostrarMensagemSf('[data-sf-mensagem-condicoes-pagamento]', 'Integração não configurada — vá em Configurações e cole o ID da extensão.', 'erro');
+        return;
+      }
+
+      const respostaExtensao = await enviarParaExtensao(config.extensionId, {
+        type: 'SF_QUERY',
+        requestId: gerarRequestId(),
+        soql: config.condicoesPagamentoQuery,
+      });
+
+      mostrarMensagemSf('[data-sf-mensagem-condicoes-pagamento]', 'Gravando as condições de pagamento por cliente...', '');
+
+      let resultado = await enviarSincronizacaoFlask('/api/salesforce/sync-payment-terms', respostaExtensao, false);
+
+      if (!resultado.success && resultado.error && resultado.error.code === 'RECONCILIACAO_ABORTADA') {
+        const forcar = await confirmarAcao(`${resultado.error.message} Forçar a remoção mesmo assim?`);
+        if (forcar) {
+          mostrarMensagemSf('[data-sf-mensagem-condicoes-pagamento]', 'Gravando as condições de pagamento por cliente (forçado)...', '');
+          resultado = await enviarSincronizacaoFlask('/api/salesforce/sync-payment-terms', respostaExtensao, true);
+        }
+      }
+
+      if (resultado.success) {
+        mostrarMensagemSf(
+          '[data-sf-mensagem-condicoes-pagamento]',
+          `Condições de pagamento atualizadas: ${resultado.totalRegistrosSalesforce} registro(s) do Salesforce -> ${resultado.totalLinhasGravadas} linha(s) gravada(s)${sufixoRemovidos(resultado)}.`,
+          'ok'
+        );
+      } else {
+        mostrarMensagemSf('[data-sf-mensagem-condicoes-pagamento]', (resultado.error && resultado.error.message) || 'Falha ao atualizar as condições de pagamento.', 'erro');
+      }
+    } catch (erro) {
+      mostrarMensagemSf('[data-sf-mensagem-condicoes-pagamento]', erro.message, 'erro');
+    } finally {
+      sfAtualizacaoEmAndamento = false;
+      definirControlesSfHabilitados(true);
+      botaoAtualizarCondicoesPagamento.textContent = textoOriginalBotaoCondicoesPagamento;
+      spinnerCondicoesPagamento.hidden = true;
+    }
+  }
+
+  async function sincronizarCorrecoesCentrais() {
+    mostrarMensagemSf('[data-correcoes-mensagem]', 'Consultando o servidor central...', '');
+
+    sfAtualizacaoEmAndamento = true;
+    definirControlesSfHabilitados(false);
+
+    const botaoSincronizar = document.getElementById('btnSincronizarCorrecoesCentrais');
+    const spinnerCorrecoes = document.querySelector('[data-correcoes-spinner]');
+    const textoOriginalBotaoCorrecoes = botaoSincronizar.textContent;
+    botaoSincronizar.textContent = 'Sincronizando...';
+    spinnerCorrecoes.hidden = false;
+
+    try {
+      let resultado = await enviarSincronizacaoFlask('/api/sincronizar-correcoes-centrais', {}, false);
+
+      if (!resultado.success && resultado.error && resultado.error.code === 'RECONCILIACAO_ABORTADA') {
+        const forcar = await confirmarAcao(`${resultado.error.message} Forçar a remoção mesmo assim?`);
+        if (forcar) {
+          mostrarMensagemSf('[data-correcoes-mensagem]', 'Sincronizando (forçado)...', '');
+          resultado = await enviarSincronizacaoFlask('/api/sincronizar-correcoes-centrais', {}, true);
+        }
+      }
+
+      if (resultado.success) {
+        mostrarMensagemSf(
+          '[data-correcoes-mensagem]',
+          `Correções sincronizadas: ${resultado.totalCorrecoesEmbalagem} de embalagem${resultado.totalCorrecoesEmbalagemRemovidas > 0 ? ` (${resultado.totalCorrecoesEmbalagemRemovidas} removida(s))` : ''}, ${resultado.totalDePara} de/para${resultado.totalDeParaRemovidos > 0 ? ` (${resultado.totalDeParaRemovidos} removido(s))` : ''}.`,
+          'ok'
+        );
+      } else {
+        mostrarMensagemSf('[data-correcoes-mensagem]', (resultado.error && resultado.error.message) || 'Falha ao sincronizar as correções.', 'erro');
+      }
+    } catch (erro) {
+      mostrarMensagemSf('[data-correcoes-mensagem]', erro.message, 'erro');
+    } finally {
+      sfAtualizacaoEmAndamento = false;
+      definirControlesSfHabilitados(true);
+      botaoSincronizar.textContent = textoOriginalBotaoCorrecoes;
+      spinnerCorrecoes.hidden = true;
+    }
+  }
+
+  document.getElementById('btnSfAtualizarProdutos').addEventListener('click', atualizarProdutosSalesforce);
+  document.getElementById('btnSfAtualizarClientes').addEventListener('click', atualizarClientesSalesforce);
+  document.getElementById('btnSfAtualizarVendedores').addEventListener('click', atualizarVendedoresSalesforce);
+  document.getElementById('btnSfAtualizarCondicoesPagamento').addEventListener('click', atualizarCondicoesPagamentoSalesforce);
+  document.getElementById('btnSincronizarCorrecoesCentrais').addEventListener('click', sincronizarCorrecoesCentrais);
+</script>
+
+<script>
+  function configurarFormulario(form) {
+    const destino = form.dataset.destino;
+    const botao = form.querySelector('button');
+    const progresso = form.querySelector('[data-progresso]');
+    const preenchimento = form.querySelector('[data-preenchimento]');
+    const texto = form.querySelector('[data-texto]');
+    const mensagem = form.closest('.card').querySelector('[data-mensagem]');
+
+    form.addEventListener('submit', function (evento) {
+      evento.preventDefault();
+
+      const arquivoInput = form.querySelector('input[type="file"]');
+      if (!arquivoInput.files.length) return;
+
+      const dados = new FormData();
+      dados.append('arquivo', arquivoInput.files[0]);
+
+      mensagem.hidden = true;
+      botao.disabled = true;
+      progresso.classList.add('ativo');
+      preenchimento.classList.remove('indeterminado');
+      preenchimento.style.width = '0%';
+      texto.textContent = 'Enviando... 0%';
+
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', destino);
+
+      xhr.upload.addEventListener('progress', function (evento) {
+        if (!evento.lengthComputable) return;
+        const percentual = Math.round((evento.loaded / evento.total) * 100);
+        preenchimento.style.width = percentual + '%';
+        texto.textContent = 'Enviando... ' + percentual + '%';
+
+        if (percentual >= 100) {
+          preenchimento.classList.add('indeterminado');
+          texto.textContent = 'Processando arquivo, aguarde...';
+        }
+      });
+
+      xhr.addEventListener('load', function () {
+        let resposta;
+        try {
+          resposta = JSON.parse(xhr.responseText);
+        } catch (erro) {
+          resposta = { ok: false, mensagem: 'Resposta inesperada do servidor.' };
+        }
+
+        progresso.classList.remove('ativo');
+        preenchimento.classList.remove('indeterminado');
+        botao.disabled = false;
+
+        mensagem.hidden = false;
+        mensagem.textContent = resposta.mensagem || 'Falha ao processar o arquivo.';
+        mensagem.className = 'mensagem ' + (resposta.ok ? 'ok' : 'erro');
+
+        if (resposta.ok) {
+          form.reset();
+
+          if (destino === '/cadastro/produtos') {
+            const status = document.querySelector('[data-status-cadastro]');
+            if (status) {
+              status.textContent = 'Última importação: agora mesmo';
+              status.className = 'mensagem ok';
+            }
+          }
+        }
+      });
+
+      xhr.addEventListener('error', function () {
+        progresso.classList.remove('ativo');
+        preenchimento.classList.remove('indeterminado');
+        botao.disabled = false;
+        mensagem.hidden = false;
+        mensagem.textContent = 'Falha de conexão ao enviar o arquivo.';
+        mensagem.className = 'mensagem erro';
+      });
+
+      xhr.send(dados);
+    });
+  }
+
+  document.querySelectorAll('form[data-destino]').forEach(configurarFormulario);
+</script>
+</body>
+</html>
