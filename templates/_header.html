@@ -33,6 +33,16 @@
     border-bottom: 1px solid rgba(72,14,101,0.15);
   }
 
+  /* Sem isso, "display: flex" acima (do autor da página) vence o
+     "display: none" padrão do navegador pro atributo "hidden" (mesma
+     especificidade, mas regra de autor sempre ganha da regra do user
+     agent) — o aviso ficava visível o tempo todo, independente do que o
+     JavaScript decidisse, só sem o texto/link preenchidos quando a
+     checagem dizia que não havia atualização nenhuma. */
+  .app-atualizacao-aviso[hidden]{
+    display: none;
+  }
+
   .app-atualizacao-aviso a{
     color: var(--purple, #480e65);
     font-weight: 600;

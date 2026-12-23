@@ -13,6 +13,7 @@ build/
 build_v*/
 dist_v*/
 web_app_v*.spec
+ExportaPedido_v*.zip
 
 # Backups e dados gerados em runtime — nunca versionar dado de cliente real
 backups/

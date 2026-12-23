@@ -10,7 +10,7 @@ import time
 import uuid
 import zipfile
 
-from flask import Flask, render_template, request, send_file
+from flask import Flask, jsonify, render_template, request, send_file
 from openpyxl import Workbook
 
 import app_config
@@ -128,15 +128,23 @@ def api_atualizacao_disponivel():
     """Lida pelo _header.html em toda página — nunca bate na rede aqui
     (ver _checar_atualizacao_em_segundo_plano/_ESTADO_ATUALIZACAO), só lê
     o resultado da única checagem feita ao iniciar o app.
+
+    `Cache-Control: no-store` explícito: sem isso, o navegador pode
+    reaproveitar uma resposta antiga num F5 normal (viu-se na prática —
+    aviso de versão "nova" continuando na tela depois do servidor já
+    saber que não há atualização nenhuma), já que é um GET sem corpo e
+    sem cabeçalho de cache nenhum por padrão.
     """
     versao_mais_recente = _ESTADO_ATUALIZACAO.get("versao_mais_recente")
     disponivel = atualizacao_cliente.versao_mais_nova(versao_mais_recente, VERSAO_APP)
-    return {
+    resposta = jsonify({
         "disponivel": disponivel,
         "versaoAtual": VERSAO_APP,
         "versaoNova": versao_mais_recente if disponivel else None,
         "urlDownload": atualizacao_cliente.url_download() if disponivel else None,
-    }
+    })
+    resposta.headers["Cache-Control"] = "no-store"
+    return resposta
 
 
 @app.get("/config")
