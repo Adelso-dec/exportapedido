@@ -325,6 +325,14 @@
 
   let rodandoAtual = false;
 
+  // O estado de "Atualizar tudo" vive no chrome.storage.session da
+  // EXTENSÃO — sobrevive enquanto o navegador ficar aberto, mesmo numa
+  // aba nova (sessionStorage, por outro lado, é por aba: zera numa aba
+  // recém-aberta). Sem esse limite, abrir uma aba nova muito tempo
+  // depois da última sincronização de verdade reexibia o toast daquela
+  // sincronização antiga, como se tivesse acabado de acontecer agora.
+  const LIMITE_RECENCIA_TOAST_MS = 5 * 60 * 1000; // 5 minutos
+
   function aplicarEstado(estado){
     rodandoAtual = Boolean(estado.rodando);
 
@@ -345,6 +353,10 @@
     if (estado.concluidoEm && estado.concluidoEm !== ultimoConcluidoMostrado){
       ultimoConcluidoMostrado = estado.concluidoEm;
       salvarUltimoConcluidoMostrado(estado.concluidoEm);
+
+      const recente = (Date.now() - estado.concluidoEm) < LIMITE_RECENCIA_TOAST_MS;
+      if (!recente) return;
+
       if (estado.erro){
         mostrarToast(estado.erro, 'erro');
       } else if (estado.resumos && estado.resumos.length){
