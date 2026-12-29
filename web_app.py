@@ -61,7 +61,7 @@ logger = setup_logging("exporta_pedido.web")
 # Atualizado manualmente a cada release — mesmo número usado no nome do
 # executável/pasta gerados pelo PyInstaller (ExportaPedido_v{VERSAO_APP}),
 # exibido no rodapé das páginas pra identificar qual build está rodando.
-VERSAO_APP = "1.15.1"
+VERSAO_APP = "1.15.2"
 
 UPLOAD_DIR = app_paths.DADOS_DIR / "uploads"
 UPLOAD_DIR.mkdir(exist_ok=True)
